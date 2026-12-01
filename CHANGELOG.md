@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.17](https://github.com/Avunu/nixos-router/compare/v0.2.16...v0.2.17) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group across 1 directory with 4 updates ([#134](https://github.com/Avunu/nixos-router/issues/134)) ([a682103](https://github.com/Avunu/nixos-router/commit/a6821039b8b5dc8b010f42a6591b2186f5f05245))
+
 ## [0.2.16](https://github.com/Avunu/nixos-router/compare/v0.2.15...v0.2.16) (2026-12-01)
 
 
