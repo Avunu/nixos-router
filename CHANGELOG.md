@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.16](https://github.com/Avunu/nixos-router/compare/v0.2.15...v0.2.16) (2026-12-01)
+
+
+### Bug Fixes
+
+* **acme:** replace removed dnsPropagationCheck with the split options ([#151](https://github.com/Avunu/nixos-router/issues/151)) ([7759fcf](https://github.com/Avunu/nixos-router/commit/7759fcfce43137882b8f5700d64370c94fa30a6f))
+
 ## [0.2.15](https://github.com/Avunu/nixos-router/compare/v0.2.14...v0.2.15) (2026-11-24)
 
 
