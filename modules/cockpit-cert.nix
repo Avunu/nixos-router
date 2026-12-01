@@ -156,7 +156,11 @@ in
       security.acme.certs.${certName} = {
         domain = fqdn;
         dnsProvider = "cloudflare";
-        dnsPropagationCheck = true;
+        # Both propagation checks, as dnsPropagationCheck = true meant before
+        # nixpkgs split it: the authoritative one asks the zone's nameservers,
+        # the recursive one asks dnsResolver below.
+        dnsAuthoritativePropagationCheck = true;
+        dnsRecursivePropagationCheck = true;
         # The router resolves through its own Technitium, which holds a local
         # zone for this very name (routerNameRecords). Asked there, lego would
         # take that zone for the Cloudflare zone and fail to find it.
