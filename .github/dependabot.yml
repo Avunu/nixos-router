@@ -81,6 +81,13 @@ updates:
       prefix: fix
       include: scope
     labels: [dependencies]
+    # victory 38 nests its sub-packages under victory/node_modules, but
+    # @patternfly/react-charts (the latest release, 8.7.0) peers on them at the
+    # top level (^37.3.6), so the plugin bundle cannot resolve them. Held until
+    # a PatternFly charts release supports 38; drop this rule then.
+    ignore:
+      - dependency-name: "victory"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]
