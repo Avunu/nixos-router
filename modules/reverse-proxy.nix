@@ -291,7 +291,10 @@ in
               if r.challenge == "dns-cloudflare" then
                 {
                   dnsProvider = "cloudflare";
-                  dnsPropagationCheck = true;
+                  # Authoritative propagation check only; the recursive one stays
+                  # off, as in cockpit-cert.nix.
+                  dnsAuthoritativePropagationCheck = true;
+                  dnsRecursivePropagationCheck = false;
                   # Guarded so a missing path reports through the assertion
                   # above instead of a bare "cannot coerce null to a string".
                   credentialFiles = optionalAttrs (acfg.cloudflare.apiTokenFile != null) {
