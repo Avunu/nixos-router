@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.18](https://github.com/Avunu/nixos-router/compare/v0.2.17...v0.2.18) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump the npm group in /pkgs/cockpit-router with 5 updates ([#156](https://github.com/Avunu/nixos-router/issues/156)) ([3216fa8](https://github.com/Avunu/nixos-router/commit/3216fa82fdebad9d352bfb743d648c35e21aedc5))
+
 ## [0.2.17](https://github.com/Avunu/nixos-router/compare/v0.2.16...v0.2.17) (2026-12-01)
 
 
