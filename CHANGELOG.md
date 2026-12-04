@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.19](https://github.com/Avunu/nixos-router/compare/v0.2.18...v0.2.19) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump oxlint-tsgolint ([0f6d204](https://github.com/Avunu/nixos-router/commit/0f6d204da22f5216ee5be3be6f7551007a270fc7))
+* **deps-dev:** bump oxlint-tsgolint from 7.0.2008 to 7.0.2009 in /pkgs/cockpit-router in the npm group ([#158](https://github.com/Avunu/nixos-router/issues/158)) ([0f6d204](https://github.com/Avunu/nixos-router/commit/0f6d204da22f5216ee5be3be6f7551007a270fc7))
+* **deps:** bump disko from `44761d4` to `b4b178f` ([#160](https://github.com/Avunu/nixos-router/issues/160)) ([03f39ba](https://github.com/Avunu/nixos-router/commit/03f39baa88f01d1a4f6e717cd5dbd82745ed4b6e))
+
 ## [0.2.18](https://github.com/Avunu/nixos-router/compare/v0.2.17...v0.2.18) (2026-12-02)
 
 
