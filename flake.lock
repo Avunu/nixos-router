@@ -98,11 +98,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1793171667,
-        "narHash": "sha256-8h9MU32SjnFWIWRdtP9vYVNV5QrVbai8Oo1LW1rAmwc=",
+        "lastModified": 1795590784,
+        "narHash": "sha256-9ybOgyGkDDk0s5MQwzcnzM88n3qmxKehmVivl/PhuO8=",
         "owner": "nix-community",
         "repo": "nixos-anywhere",
-        "rev": "58132e1d1f813b845382a2aeca4203b18d2ac807",
+        "rev": "2293f6d0dd315cf7b781314d51ef63c97aade80f",
         "type": "github"
       },
       "original": {
@@ -149,11 +149,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795318028,
-        "narHash": "sha256-Iw4+rCSjEEwdkXm7gyj92zR4fw3b1jp/BWbok5BjLac=",
+        "lastModified": 1796098840,
+        "narHash": "sha256-+Depq8JAwWVFxau9gebnW2Xk6CMCfNHzk9cTsDt3bC8=",
         "owner": "Avunu",
         "repo": "nixos-install-helper",
-        "rev": "32999daf60d037120f671154f293812fdf8cf3a1",
+        "rev": "45c4593b82771ab2c4415ab9574a4f12a1b7f624",
         "type": "github"
       },
       "original": {
