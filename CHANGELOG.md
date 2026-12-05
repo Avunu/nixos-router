@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.20](https://github.com/Avunu/nixos-router/compare/v0.2.19...v0.2.20) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump nixos-install-helper from `32999da` to `45c4593` ([#162](https://github.com/Avunu/nixos-router/issues/162)) ([f96ac6e](https://github.com/Avunu/nixos-router/commit/f96ac6ea1fac622a9f1dcb0b46587d2ea29cd7a3))
+
 ## [0.2.19](https://github.com/Avunu/nixos-router/compare/v0.2.18...v0.2.19) (2026-12-04)
 
 
