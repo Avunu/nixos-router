@@ -149,11 +149,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796098840,
-        "narHash": "sha256-+Depq8JAwWVFxau9gebnW2Xk6CMCfNHzk9cTsDt3bC8=",
+        "lastModified": 1796676747,
+        "narHash": "sha256-4dINv9deELwUH0bFYc5b79y1QEYmOswKC7awJtUa6fM=",
         "owner": "Avunu",
         "repo": "nixos-install-helper",
-        "rev": "45c4593b82771ab2c4415ab9574a4f12a1b7f624",
+        "rev": "f4152fa1799c3199982c33b2a8a493c09425b3bb",
         "type": "github"
       },
       "original": {
