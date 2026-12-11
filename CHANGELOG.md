@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.23](https://github.com/Avunu/nixos-router/compare/v0.2.22...v0.2.23) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** bump disko from `b4b178f` to `4c53116` ([#171](https://github.com/Avunu/nixos-router/issues/171)) ([2a9c31b](https://github.com/Avunu/nixos-router/commit/2a9c31b08bb04a82839a1de20a1629002d913f72))
+* **deps:** bump nixos-install-helper from `45c4593` to `f4152fa` ([#170](https://github.com/Avunu/nixos-router/issues/170)) ([5d85251](https://github.com/Avunu/nixos-router/commit/5d852516496531fdaf629b8a45c0410c2c3c3106))
+
 ## [0.2.22](https://github.com/Avunu/nixos-router/compare/v0.2.21...v0.2.22) (2026-12-10)
 
 
