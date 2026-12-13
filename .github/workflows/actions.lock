@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/checks.yml':
         - 'actions/checkout@v7.0.1'
-        - 'cachix/cachix-action@v17'
+        - 'cachix/cachix-action@v18'
         - 'determinatesystems/magic-nix-cache-action@v15'
         - 'determinatesystems/nix-installer-action@v23'
     '.github/workflows/dependabot-auto-merge.yml': []
@@ -32,9 +32,9 @@ dependencies:
         commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'
         owner_id: 4038316
         repo_id: 220418983
-    'cachix/cachix-action@v17':
-        ref: 'v17'
-        commit: 'sha1-38b082610b782e7e93e209c35fd730d399dee866'
+    'cachix/cachix-action@v18':
+        ref: 'v18'
+        commit: 'sha1-982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d'
         owner_id: 36824654
         repo_id: 211717886
     'determinatesystems/magic-nix-cache-action@v15':

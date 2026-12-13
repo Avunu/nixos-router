@@ -214,7 +214,7 @@ jobs:
       # and would push every path built during the job. The explicit push
       # below sends the runtime closures instead — build-time-only inputs are
       # paths no router ever asks for.
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         with:
           name: nixos-router
           skipPush: true
