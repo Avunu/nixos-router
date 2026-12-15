@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.24](https://github.com/Avunu/nixos-router/compare/v0.2.23...v0.2.24) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump nixpkgs from `c555305` to `a349d4b` ([#173](https://github.com/Avunu/nixos-router/issues/173)) ([2e06a58](https://github.com/Avunu/nixos-router/commit/2e06a589236884b8b325960c436e3de852745038))
+
 ## [0.2.23](https://github.com/Avunu/nixos-router/compare/v0.2.22...v0.2.23) (2026-12-11)
 
 
