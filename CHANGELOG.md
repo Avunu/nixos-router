@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.25](https://github.com/Avunu/nixos-router/compare/v0.2.24...v0.2.25) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump the cargo group in /pkgs/router-proxy with 4 updates ([#178](https://github.com/Avunu/nixos-router/issues/178)) ([bbf7a32](https://github.com/Avunu/nixos-router/commit/bbf7a32108cd860ca7ec7329c1a884d41329da47))
+
 ## [0.2.24](https://github.com/Avunu/nixos-router/compare/v0.2.23...v0.2.24) (2026-12-15)
 
 
