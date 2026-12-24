@@ -58,10 +58,10 @@ router-rebuild update
 
 1. refuses to start while another rebuild, the nightly upgrade or a configuration switch is running, and names it;
 2. runs `nix flake update` on `/etc/nixos`;
-3. if the lock file didn't change, stops with `:: Flake lock unchanged, skipping rebuild`, which Cockpit shows as "Already up to date";
+3. if the router already runs what the lock file says, stops with `:: Flake lock unchanged, skipping rebuild`, which Cockpit shows as "Already up to date";
 4. otherwise runs `nixos-rebuild switch --flake /etc/nixos#<hostName> --impure`.
 
-It never reboots, even for a new kernel; the new kernel runs after the next reboot. To target another flake or configuration, pass them as arguments: `router-rebuild update /etc/nixos default`.
+An update that failed is tried again the next time, even if nothing newer has come out. It never reboots, even for a new kernel; the new kernel runs after the next reboot. To target another flake or configuration, pass them as arguments: `router-rebuild update /etc/nixos default`.
 
 Every rebuild you start, from Cockpit or a shell, runs in the background as the `router-rebuild` systemd service, one at a time. From a shell, the command streams the output and waits for the end; pressing Ctrl+C only stops following, and the rebuild carries on. Cockpit follows it either way, on every page (see [Unapplied changes and rebuilds](cockpit.md#unapplied-changes-and-rebuilds)). To follow one from a shell, run `journalctl -fu router-rebuild`.
 

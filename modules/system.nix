@@ -53,6 +53,11 @@ let
     settingsFile = cfg.cockpit.settingsFile;
   };
 
+  # The lock file this router last switched to, as `sha256sum` prints it (so with
+  # its path). `update` compares against this, not against the lock it found: a
+  # failed update leaves the lock moved, and would never be tried again.
+  appliedLock = "/var/lib/router-rebuild/applied-lock";
+
   # router-rebuild: every rebuild the admin asks for (see its systemPackages
   # entry). The environment is nixos-upgrade.service's, since a unit inherits
   # nothing from whoever started it.
@@ -78,6 +83,8 @@ let
       UNIT=router-rebuild.service
       STATUS_DIR=/run/cockpit-router
       STATUS=$STATUS_DIR/rebuild.json
+      BUILDING=$STATUS_DIR/building-lock
+      APPLIED=${appliedLock}
       SELF=$(readlink -f "$0")
 
       usage() {
@@ -107,9 +114,17 @@ let
         mv -f "$tmp" "$STATUS"
       }
 
+      lock_hash() {
+        sha256sum "$FLAKE/flake.lock" 2>/dev/null || true
+      }
+
       # ExecStopPost: how the run ended, including when it was cancelled or
       # never got as far as writing its start.
       finish() {
+        if [ "''${SERVICE_RESULT:-}" = success ] && [ -s "$BUILDING" ]; then
+          install -D -m 0644 "$BUILDING" "$APPLIED"
+        fi
+        rm -f "$BUILDING"
         base='{}'
         if [ -f "$STATUS" ] &&
           [ "$(jq -r '.invocation // empty' "$STATUS" 2>/dev/null || true)" = "''${INVOCATION_ID:-}" ]; then
@@ -190,6 +205,7 @@ let
         # SIGTERM reaches it rather than this shell.
         case $op in
           apply)
+            lock_hash >"$BUILDING"
             exec nixos-rebuild switch --flake "$FLAKE#$HOST" --impure
             ;;
           check)
@@ -199,19 +215,19 @@ let
             exec nixos-rebuild switch --rollback
             ;;
           update)
-            # Compare the lock around the update: with nothing to switch to, a
-            # rebuild is minutes of eval for a generation identical to the
-            # running one. Only inputs count here — saved settings are applied
-            # by `router-rebuild apply` (Cockpit's Apply).
+            # With nothing to switch to, a rebuild is minutes of eval for a
+            # generation identical to the running one. Only inputs count here —
+            # saved settings are applied by `router-rebuild apply` (Cockpit's
+            # Apply).
             echo ":: Updating flake inputs in $FLAKE"
-            before=$(sha256sum "$FLAKE/flake.lock" 2>/dev/null || true)
             nix flake update --flake "$FLAKE"
-            after=$(sha256sum "$FLAKE/flake.lock" 2>/dev/null || true)
-            if [ "$before" = "$after" ]; then
+            lock=$(lock_hash)
+            if [ -n "$lock" ] && [ "$lock" = "$(cat "$APPLIED" 2>/dev/null || true)" ]; then
               echo ":: Flake lock unchanged, skipping rebuild"
               status_write '. + {note: "unchanged"}' "$STATUS"
               exit 0
             fi
+            printf '%s\n' "$lock" >"$BUILDING"
             echo ":: Rebuilding and switching to $FLAKE#$HOST"
             nixos-rebuild switch --flake "$FLAKE#$HOST" --impure
             ;;
@@ -865,8 +881,15 @@ in
     # Two rebuilds must never overlap: a rebuild the admin started (router-
     # rebuild, which in turn refuses to start while this one runs) makes the
     # nightly upgrade skip that night.
-    systemd.services.nixos-upgrade.serviceConfig.ExecCondition =
-      mkIf config.system.autoUpgrade.enable "${routerRebuildIdle}";
+    systemd.services.nixos-upgrade.serviceConfig = mkIf config.system.autoUpgrade.enable {
+      ExecCondition = "${routerRebuildIdle}";
+      # Runs only after a success, so `router-rebuild update` can skip what the
+      # night already did and still retry what it failed to do.
+      ExecStartPost = pkgs.writeShellScript "record-applied-lock" ''
+        ${pkgs.coreutils}/bin/mkdir -p ${dirOf appliedLock}
+        ${pkgs.coreutils}/bin/sha256sum ${escapeShellArg "${cfg.cockpit.flakePath}/flake.lock"} >${appliedLock} || true
+      '';
+    };
 
     # ── 7. Web UI — Cockpit ─────────────────────────────
     # Cockpit provides a browser-based admin interface for system

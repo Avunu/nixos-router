@@ -417,6 +417,16 @@
             baseSettings = builtins.fromJSON (builtins.readFile ./local/router-settings.json);
           };
 
+          # NixOS VM test: `router-rebuild update` — when it may skip the rebuild,
+          # and that a failed update is tried again rather than reported as
+          # "Already up to date".
+          #   nix build .#checks.<system>.router-rebuild-vm
+          router-rebuild-vm = import ./tests/router-rebuild.nix {
+            pkgs = nixpkgs.legacyPackages.${system};
+            routerModule = self.nixosModules.router;
+            baseSettings = builtins.fromJSON (builtins.readFile ./local/router-settings.json);
+          };
+
           # NixOS VM test: the podman substrate itself — static IPs on the
           # container bridge, host-service reachability from a container, a
           # published port on the LAN address, and that all of it survives the
