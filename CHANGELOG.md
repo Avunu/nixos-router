@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.29](https://github.com/Avunu/nixos-router/compare/v0.2.28...v0.2.29) (2026-12-24)
+
+
+### Bug Fixes
+
+* try a failed update again instead of reporting "Already up to date" ([#191](https://github.com/Avunu/nixos-router/issues/191)) ([0657ac3](https://github.com/Avunu/nixos-router/commit/0657ac3a840f9f0e6b56ff5d1544ead4ab80e1f3))
+
 ## [0.2.28](https://github.com/Avunu/nixos-router/compare/v0.2.27...v0.2.28) (2026-12-23)
 
 
