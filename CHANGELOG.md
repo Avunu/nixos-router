@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.31](https://github.com/Avunu/nixos-router/compare/v0.2.30...v0.2.31) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** bump disko from `3e14a26` to `2e99380` ([#195](https://github.com/Avunu/nixos-router/issues/195)) ([449decd](https://github.com/Avunu/nixos-router/commit/449decdcebb74e04fa9b83f254099caa357087ce))
+
 ## [0.2.30](https://github.com/Avunu/nixos-router/compare/v0.2.29...v0.2.30) (2026-12-25)
 
 
