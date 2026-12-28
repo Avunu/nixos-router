@@ -66,11 +66,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1789916284,
-        "narHash": "sha256-lv8kCCNM04qFsEMjDVrx6Z4q1afk46CBCQQq1wk5yNM=",
+        "lastModified": 1795035975,
+        "narHash": "sha256-MxBdo6y0i2s/C+FBL6bkr4NL3hVw4iurYqF0Ysohydc=",
         "owner": "numtide",
         "repo": "nix-vm-test",
-        "rev": "f6688c8cc9185daccbeb89b2ff6e57dd66e5474a",
+        "rev": "b700f8ab0c3d6d7288a043ee2a1ec73f5a4c5970",
         "type": "github"
       },
       "original": {
@@ -98,16 +98,33 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795590784,
-        "narHash": "sha256-9ybOgyGkDDk0s5MQwzcnzM88n3qmxKehmVivl/PhuO8=",
+        "lastModified": 1797405425,
+        "narHash": "sha256-gT0IUHEPXhXqK5M9vVhPyWyGTZBcbqvSqCPDJ0CNzbU=",
         "owner": "nix-community",
         "repo": "nixos-anywhere",
-        "rev": "2293f6d0dd315cf7b781314d51ef63c97aade80f",
+        "rev": "d4613c2d04de3d3e0208f8dc1fcbdd0b655b3d4a",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
         "repo": "nixos-anywhere",
+        "type": "github"
+      }
+    },
+    "nixos-common": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798125751,
+        "narHash": "sha256-1UEHV2z/baSnyLec3PHnAyjpJOZBVY7Lvl1IXAlS3Lk=",
+        "owner": "Avunu",
+        "repo": "nixos-common",
+        "rev": "cc36e27d6b19f3935b4805fd0f95b1d641e53754",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Avunu",
+        "ref": "release",
+        "repo": "nixos-common",
         "type": "github"
       }
     },
@@ -125,11 +142,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791456080,
-        "narHash": "sha256-VDnm81L/1YLrPklNacGCNwpPhHi5Tya1XbfdnCB/Zd0=",
+        "lastModified": 1796898891,
+        "narHash": "sha256-+3R/dcKvOxcIG5/i14WzNcYpFzpGf+DBfeZVMrcwpSQ=",
         "owner": "nix-community",
         "repo": "nixos-images",
-        "rev": "50939ddf1a0339f289a9dbd810bdfd4e4fba6df4",
+        "rev": "08e4eca31161dd0b3006f2106f71b86af88c2d9e",
         "type": "github"
       },
       "original": {
@@ -144,16 +161,17 @@
           "disko"
         ],
         "nixos-anywhere": "nixos-anywhere",
+        "nixos-common": "nixos-common",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796676747,
-        "narHash": "sha256-4dINv9deELwUH0bFYc5b79y1QEYmOswKC7awJtUa6fM=",
+        "lastModified": 1798167568,
+        "narHash": "sha256-sCWbXWlHjLrwUnd9MZ14IptM0tVDKbyAP3BV2qzc17s=",
         "owner": "Avunu",
         "repo": "nixos-install-helper",
-        "rev": "f4152fa1799c3199982c33b2a8a493c09425b3bb",
+        "rev": "87485e6e895982dec766f32331729bdde76bb071",
         "type": "github"
       },
       "original": {
@@ -231,11 +249,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791885023,
-        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
+        "lastModified": 1796678579,
+        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
+        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
         "type": "github"
       },
       "original": {
