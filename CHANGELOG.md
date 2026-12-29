@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.32](https://github.com/Avunu/nixos-router/compare/v0.2.31...v0.2.32) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump nixos-install-helper from `f4152fa` to `87485e6` ([#198](https://github.com/Avunu/nixos-router/issues/198)) ([0a02b55](https://github.com/Avunu/nixos-router/commit/0a02b556764ee44dbfae877d916674cfcff9409a))
+* **deps:** bump nixpkgs from `23bf328` to `cdaea04` ([#197](https://github.com/Avunu/nixos-router/issues/197)) ([76a1d6a](https://github.com/Avunu/nixos-router/commit/76a1d6af958cc7c7257f2f2be8e2ec8c5889a650))
+
 ## [0.2.31](https://github.com/Avunu/nixos-router/compare/v0.2.30...v0.2.31) (2026-12-26)
 
 
