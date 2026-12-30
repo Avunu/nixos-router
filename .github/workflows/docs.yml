@@ -30,6 +30,6 @@ jobs:
   docs:
     permissions:
       contents: read # checkout
-    uses: Avunu/site-docs/.github/workflows/check-docs.yml@af2ca33751502c7a59b99629e40a492b3dc219ba # v0.6.0
+    uses: Avunu/site-docs/.github/workflows/check-docs.yml@24f3e75efb37c1a4d23fcc56057a49c43052227f # v0.8.0
     with:
       path: nixos-router # its path in site-docs's projects.json
