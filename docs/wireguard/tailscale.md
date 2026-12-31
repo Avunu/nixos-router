@@ -110,8 +110,9 @@ The router doesn't translate addresses between the tailnet and the LAN. A LAN de
 The router reads the key only when it has to log in:
 
 - the first time;
-- after its login has expired or it was removed from the tailnet;
 - after you change **Login server** or **Tags**, which the control server fixes at login.
+
+When the login expires, or the router is removed from the tailnet, the router does not log in again by itself: the tab shows **Not logged in**. **Log in again**, or a reboot, starts the login with the key on file; save a new key first if the old one was used.
 
 Reboots, upgrades and other changes don't need it, so a key that has expired or was single-use does no harm. Before you change the login server or the tags, set a fresh key. With a spent one the router drops off the tailnet until it gets a new key. The LAN and the internet connection are not affected.
 
