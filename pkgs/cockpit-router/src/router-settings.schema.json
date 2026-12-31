@@ -1482,7 +1482,7 @@
         },
         "authKeyFile": {
           "default": null,
-          "description": "Path to a root-owned file holding a pre-authentication key from the\ncontrol server. The router reads it only to log in: the first time,\nafter its login expires, and when loginServer or tags change. The file\nholds the bare key — never put the key itself here.\n",
+          "description": "Path to a root-owned file holding a pre-authentication key from the\ncontrol server. The router reads it only to log in: the first time,\nafter it is found logged out (for example after its login expired or it\nwas removed from the tailnet, at the next boot or Log in again), and when\nloginServer or tags change. The file holds the bare key — never put the\nkey itself here.\n",
           "type": [
             "string",
             "null"

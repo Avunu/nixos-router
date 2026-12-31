@@ -80,6 +80,10 @@ let
   #   last logged in with. Any other run leaves the auth key alone, so a
   #   single-use or expired key does no harm once the node is in.
   #
+  #   A re-login after such a change can go through although `up` fails, while
+  #   the node still looks as it did. Until the status shows the new login, the
+  #   key that was tried is not used a second time.
+  #
   #   It retries for as long as it takes instead of failing. A control server
   #   that is down, or a key that has expired, must not fail the rebuild (a
   #   failed unit does); the reason goes to the journal and to the unit's
@@ -97,6 +101,9 @@ let
       key_file=${escapeShellArg (toString tcfg.authKeyFile)}
       # The identity of the last login that went through.
       recorded=$STATE_DIRECTORY/identity
+      # A re-login not known to have gone through: the identity it was for, the
+      # hash of the key it used and the node key from before it.
+      pending=$STATE_DIRECTORY/pending
 
       report() {
         echo "$1"
@@ -122,22 +129,67 @@ let
         echo "$state"
       }
 
+      record() {
+        echo "$identity" >"$recorded"
+        rm -f "$pending"
+      }
+
+      # The node key of the running session, empty when there is none.
+      node_key() {
+        tailscale status --json --peers=false 2>/dev/null |
+          jq -r 'if .BackendState == "Running" then .Self.PublicKey // "" else "" end' || true
+      }
+
+      # Whether the status shows a re-login in effect. A login draws a new node
+      # key, so the session from before it still has the old one ($1).
+      relogged() {
+        tailscale status --json --peers=false 2>/dev/null |
+          jq -e --arg old "$1" --argjson tags ${escapeShellArg (builtins.toJSON tcfg.tags)} '
+            (.BackendState == "Running" or .BackendState == "NeedsMachineAuth")
+            and $old != "" and (.Self.PublicKey // "") != "" and .Self.PublicKey != $old
+            and $tags - (.Self.Tags // []) == []' >/dev/null
+      }
+
       attempt() {
-        local before after out login=()
+        local before after out hash force="" mark=() login=()
         before=$(settled_state)
+        [ ! -e "$pending" ] || mapfile -t mark <"$pending"
+        if [ "''${mark[0]:-}" = "$identity" ] && relogged "''${mark[2]:-}"; then
+          record
+          mark=()
+        fi
+
         if [ "$before" = NeedsLogin ]; then
           login=("--auth-key=file:$key_file")
         elif [ "$(cat "$recorded" 2>/dev/null)" != "$identity" ]; then
-          login=("--auth-key=file:$key_file" --force-reauth)
+          # A running node with no login on record and no key for a new one gets
+          # its settings applied to the login it has. `up` refuses what would
+          # take a new login. Not after a re-login that is still open: tailscaled
+          # then holds the new settings over the old session.
+          if [ "$before" != Running ] || [ -e "$recorded" ] || [ -s "$key_file" ] ||
+            [ "''${mark[0]:-}" = "$identity" ]; then
+            login=("--auth-key=file:$key_file" --force-reauth)
+            force=1
+          fi
         fi
         if [ "''${#login[@]}" -gt 0 ] && [ ! -s "$key_file" ]; then
           report "Login needed, but there is no auth key in $key_file"
           return 1
         fi
 
+        # Marked before `up`, so that a restart in the middle of it counts too.
+        if [ -n "$force" ]; then
+          hash=$(sha256sum <"$key_file")
+          if [ "''${mark[0]:-}" = "$identity" ] && [ "''${mark[1]:-}" = "$hash" ]; then
+            report "New login on ${loginServer} not confirmed; this auth key is not used again. If this stays, save a new key"
+            return 1
+          fi
+          printf '%s\n' "$identity" "$hash" "$(node_key)" >"$pending"
+        fi
+
         if out=$(tailscale up ${escapeShellArgs upFlags} "''${login[@]}" 2>&1); then
           [ -z "$out" ] || echo "$out"
-          echo "$identity" >"$recorded"
+          record
           report "Logged in to ${loginServer}"
           return 0
         fi
@@ -147,13 +199,20 @@ let
         # connection. Record it, or the next attempt would spend the key again.
         after=$(backend_state)
         if [ "$after" = NeedsMachineAuth ]; then
-          echo "$identity" >"$recorded"
+          record
           report "Waiting for this device to be approved on ${loginServer}"
           return 1
         fi
         if [ "$before" = NeedsLogin ]; then
           case "$after" in
-            Starting | Running) echo "$identity" >"$recorded" ;;
+            Starting | Running) record ;;
+          esac
+        elif [ -n "$force" ]; then
+          # In these two states the re-login may have gone through, or this may
+          # be the old session: the mark stays. In any other it did not.
+          case "$after" in
+            Starting | Running) ;;
+            *) rm -f "$pending" ;;
           esac
         fi
         report "Not connected: $(tail -n 1 <<<"$out")"
@@ -186,8 +245,10 @@ in
       description = ''
         Path to a root-owned file holding a pre-authentication key from the
         control server. The router reads it only to log in: the first time,
-        after its login expires, and when loginServer or tags change. The file
-        holds the bare key — never put the key itself here.
+        after it is found logged out (for example after its login expired or it
+        was removed from the tailnet, at the next boot or Log in again), and when
+        loginServer or tags change. The file holds the bare key — never put the
+        key itself here.
       '';
     };
 

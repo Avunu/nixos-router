@@ -11,7 +11,8 @@
 # The login script decides when to spend the auth key, which is often
 # single-use, so it is run here for real against a fake `tailscale`: the key is
 # used when the node is logged out or its login server or tags changed, and
-# never otherwise, and only its path is ever put on a command line.
+# never otherwise, not twice for a re-login that may have gone through, and only
+# its path is ever put on a command line.
 {
   pkgs,
   routerModule,
@@ -298,11 +299,14 @@ let
   failures = lib.filter (c: !c.ok) checks;
 
   # ── The login script, against a fake tailscale ──
-  # $FAKE/state is the daemon's BackendState; `up` logs its arguments and then
-  # does what $FAKE/on-up says.
+  # $FAKE/state is the daemon's BackendState and $FAKE/nodekey its node key; `up`
+  # logs its arguments and then does what $FAKE/on-up says.
   fakeTailscale = pkgs.writeShellScriptBin "tailscale" ''
     case "$1" in
-      status) printf '{"BackendState":"%s"}\n' "$(cat "$FAKE/state")" ;;
+      status)
+        printf '{"BackendState":"%s","Self":{"PublicKey":"%s","Tags":["tag:infra","tag:subnet-router"]}}\n' \
+          "$(cat "$FAKE/state")" "$(cat "$FAKE/nodekey")"
+        ;;
       up)
         printf '%s\n' "$@" > "$FAKE/args"
         . "$FAKE/on-up"
@@ -335,6 +339,7 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   export FAKE=$PWD/fake STATE_DIRECTORY=$PWD/state
   key_file=/build/authkey
   mkdir -p "$FAKE" "$STATE_DIRECTORY"
+  echo nodekey:old > "$FAKE/nodekey"
 
   # login NAME STATE ON-UP: one run with the daemon in STATE. A run that does
   # not end in a login retries, so it is cut off after its first attempt.
@@ -406,6 +411,48 @@ pkgs.runCommand "router-tailscale-eval" { } ''
     ends 0
     no_arg --auth-key
   done
+
+  # A re-login that times out while the node still shows its old session: the
+  # control server may have taken the key, so it is not used a second time.
+  stale() { echo "https://old.example.com tag:infra" > "$STATE_DIRECTORY/identity"; }
+  no_up() { [ ! -s "$FAKE/args" ] || fail "$name" "ran up: $(args)"; }
+  stale
+  login slow-reauth Running 'echo timeout; exit 1'
+  has_arg --force-reauth
+  login slow-reauth-retry Running "$succeeds"
+  ends 124
+  no_up
+  grep -qF "not confirmed" log || fail "$name" "log: $(cat log)"
+
+  # A new node key shows that it did go through.
+  echo nodekey:new > "$FAKE/nodekey"
+  login slow-reauth-confirmed Running "$succeeds"
+  ends 0
+  no_arg --auth-key
+
+  # Without that, a new auth key is used.
+  stale
+  login slow-reauth-again Running 'echo timeout; exit 1'
+  echo NEWKEY > "$key_file"
+  login new-key Running "$succeeds"
+  ends 0
+  has_arg --force-reauth
+
+  # A re-login that left the node logged out did not go through.
+  stale
+  login failed-reauth Running 'echo NeedsLogin > "$FAKE/state"; echo timeout; exit 1'
+  login failed-reauth-retry NeedsLogin "$succeeds"
+  ends 0
+  has_arg "--auth-key=file:$key_file"
+
+  # Connected already, with no login on record and no key: the settings are
+  # applied to the login there is.
+  rm "$STATE_DIRECTORY/identity" "$key_file"
+  login no-record-no-key Running "$succeeds"
+  ends 0
+  has_arg --reset
+  no_arg --auth-key
+  [ -e "$STATE_DIRECTORY/identity" ] || fail "$name" "no login recorded"
 
   [ -z "$failed" ] || exit 1
   touch $out

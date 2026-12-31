@@ -112,11 +112,13 @@ The router reads the key only when it has to log in:
 - the first time;
 - after you change **Login server** or **Tags**, which the control server fixes at login.
 
-When the login expires, or the router is removed from the tailnet, the router does not log in again by itself: the tab shows **Not logged in**. **Log in again**, or a reboot, starts the login with the key on file; save a new key first if the old one was used.
+When the login expires, or the router is removed from the tailnet, the router does not renew it by itself: the tab shows **Not logged in** until the login runs again, and then the key on file is read. **Log in again**, a reboot, or a rebuild that changes the login unit runs it; save a new key first if the old one was used.
 
-Reboots, upgrades and other changes don't need it, so a key that has expired or was single-use does no harm. Before you change the login server or the tags, set a fresh key. With a spent one the router drops off the tailnet until it gets a new key. The LAN and the internet connection are not affected.
+Reboots, upgrades and other changes don't need the key while the router stays logged in, so a key that has expired or was single-use does no harm. Before you change the login server or the tags, set a fresh key. With a spent one the new login fails, and the router may drop off the tailnet until it gets a new key. The LAN and the internet connection are not affected.
 
 The login runs in the background as `router-tailscale.service`. If the control server can't be reached or refuses the key, applying still succeeds, and the router tries again at growing intervals, up to every five minutes. After setting a new key, click **Log in again** to try at once.
+
+A new login for a changed login server or tags can time out after the control server has taken the key. When the router can't tell whether it went through, for instance because it still shows the old connection, it does not use that key again, even a reusable one: it waits until it sees the new login or finds a new key in the file. `journalctl -u router-tailscale` then says that the new login is not confirmed.
 
 ## Use the exit node
 
@@ -142,7 +144,7 @@ Turn off **Enable Tailscale** and apply. The router stops being reachable over t
 
 ## If you already run Tailscale on the router
 
-Remove every `services.tailscale` setting from the host flake before you turn this on. The build stops on settings that conflict with the router's, and two configurations would undo each other's options. Set a fresh auth key as well: the router logs in once more, because it can't tell which login server and tags the existing login used.
+Remove every `services.tailscale` setting from the host flake before you turn this on. The build stops on settings that conflict with the router's, and two configurations would undo each other's options. Set a fresh auth key as well: the router logs in once more, because it can't tell which login server and tags the existing login used. Without a key, a router that is connected keeps its login and only gets the settings applied, as long as they don't take a new login.
 
 ## Limits
 
