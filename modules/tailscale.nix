@@ -184,6 +184,11 @@ let
             report "New login on ${loginServer} not confirmed; this auth key is not used again. If this stays, save a new key"
             return 1
           fi
+          # `up` cannot send the key to a silent tailscaled, so do not mark it.
+          if [ -z "$before" ]; then
+            report "Not connected: tailscaled does not answer"
+            return 1
+          fi
           printf '%s\n' "$identity" "$hash" "$(node_key)" >"$pending"
         fi
 
@@ -207,13 +212,10 @@ let
           case "$after" in
             Starting | Running) record ;;
           esac
-        elif [ -n "$force" ]; then
-          # In these two states the re-login may have gone through, or this may
-          # be the old session: the mark stays. In any other it did not.
-          case "$after" in
-            Starting | Running) ;;
-            *) rm -f "$pending" ;;
-          esac
+        elif [ -n "$force" ] && [ "$after" = NeedsLogin ]; then
+          # Logged out: the re-login did not go through. Any other state, or
+          # none, leaves that open and the mark stays.
+          rm -f "$pending"
         fi
         report "Not connected: $(tail -n 1 <<<"$out")"
         return 1

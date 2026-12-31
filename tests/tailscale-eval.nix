@@ -445,6 +445,18 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   ends 0
   has_arg "--auth-key=file:$key_file"
 
+  # No state to go by, as when tailscaled stops answering: the re-login is still
+  # open, so the key is not used again.
+  for state in "" NoState; do
+    rm -f "$STATE_DIRECTORY/pending"
+    stale
+    login "unknown-reauth-$state" Running "echo $state > \"\$FAKE/state\"; echo timeout; exit 1"
+    login "unknown-reauth-$state-retry" Running "$succeeds"
+    ends 124
+    no_up
+  done
+  rm "$STATE_DIRECTORY/pending"
+
   # Connected already, with no login on record and no key: the settings are
   # applied to the login there is.
   rm "$STATE_DIRECTORY/identity" "$key_file"
