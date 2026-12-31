@@ -1459,6 +1459,67 @@
       },
       "type": "object"
     },
+    "tailscale": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptRoutes": {
+          "default": false,
+          "description": "Use the subnets other tailnet nodes advertise. An accepted subnet that overlaps one of the router's own networks takes that network's traffic.",
+          "type": "boolean"
+        },
+        "advertiseExitNode": {
+          "default": false,
+          "description": "Offer the router as an exit node: tailnet devices can send all their internet traffic through its WAN. Has to be approved on the control server.",
+          "type": "boolean"
+        },
+        "advertiseRoutes": {
+          "default": [],
+          "description": "Subnets the router offers to the tailnet, usually the LAN. Each one has to be approved on the control server.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "authKeyFile": {
+          "default": null,
+          "description": "Path to a root-owned file holding a pre-authentication key from the\ncontrol server. The router reads it only to log in: the first time,\nafter its login expires, and when loginServer or tags change. The file\nholds the bare key — never put the key itself here.\n",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enable": {
+          "default": false,
+          "description": "Whether to enable the router as a node of a Tailscale or Headscale network (tailnet).",
+          "type": "boolean"
+        },
+        "hostname": {
+          "default": null,
+          "description": "The router's name in the tailnet. Null uses its host name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loginServer": {
+          "default": null,
+          "description": "URL of the control server, for a self-hosted Headscale. Null uses Tailscale's own service.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "default": [],
+          "description": "Tags the router asks for when it logs in, each written tag:name. The control server's policy must allow them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "timeZone": {
       "default": "America/New_York",
       "description": "System timezone",

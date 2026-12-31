@@ -89,6 +89,18 @@ export interface CloudflareTunnelSettings {
   ingress?: TunnelIngress[];
 }
 
+// router.tailscale — the router as a node of a Tailscale or Headscale tailnet.
+export interface TailscaleSettings {
+  enable?: boolean;
+  loginServer?: string | null; // null: Tailscale's own service
+  authKeyFile?: string | null;
+  hostname?: string | null;
+  tags?: string[];
+  advertiseRoutes?: string[];
+  advertiseExitNode?: boolean;
+  acceptRoutes?: boolean;
+}
+
 export interface HostGroup {
   name: string;
   description?: string;
@@ -270,6 +282,28 @@ export interface TunnelStatus {
   // Keyed by hostname. A dropped name appears too while removing it failed,
   // or while what it replaced waits for dynamic DNS to release the name.
   records?: Record<string, { ok: boolean; message: string }>;
+}
+
+// ── `tailscale status --json` (the parts the Tailscale tab reads) ──────────
+export interface TailscaleNodeJson {
+  HostName?: string;
+  DNSName?: string;
+  OS?: string;
+  TailscaleIPs?: string[] | null;
+  AllowedIPs?: string[] | null;
+  PrimaryRoutes?: string[] | null;
+  Online?: boolean;
+  Active?: boolean;
+  CurAddr?: string; // set while connected directly
+  Relay?: string; // the relay region, set even when it is not in use
+}
+
+export interface TailscaleStatusJson {
+  BackendState?: string;
+  TailscaleIPs?: string[] | null;
+  Self?: TailscaleNodeJson | null;
+  Health?: string[] | null;
+  Peer?: Record<string, TailscaleNodeJson> | null; // keyed by node key
 }
 
 // ── router-logd API shapes ───────────────────────────────────────────────────

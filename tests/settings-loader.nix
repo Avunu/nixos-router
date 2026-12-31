@@ -185,6 +185,25 @@ let
       detail = "the sample settings, already current, were changed";
     }
     {
+      # router.tailscale arrived as a new section, so there is no old shape to
+      # upgrade: a file with one passes through as written, and a file without
+      # one does not grow it.
+      name = "tailscale-section-untouched";
+      ok =
+        let
+          settings = baseSettings // {
+            tailscale = {
+              enable = true;
+              loginServer = null;
+              authKeyFile = "/etc/tailscale/authkey";
+              advertiseRoutes = [ "10.48.4.0/24" ];
+            };
+          };
+        in
+        migrateSettings settings == settings && !(migrated ? tailscale);
+      detail = "a migration changed the tailscale section, or added one";
+    }
+    {
       name = "source-only-entry-keeps-host";
       ok =
         (migrateSettings {

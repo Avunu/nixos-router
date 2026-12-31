@@ -63,6 +63,7 @@ Run every check, including the VM tests, with `nix flake check`. The VM tests bo
 | `port-forwards-eval` | Evaluation | The nftables rules each port forward produces, and every misconfiguration rejected by name. |
 | `ingress-eval` | Evaluation | Reverse proxy redirects, certificates, tunnel ingress, and name clashes between features. |
 | `wireguard-eval` | Evaluation | Each WireGuard tunnel's network unit (forwarding, reverse-path filter, routes, address) and Cockpit accepting the tunnel address, IPv6 included, run through the `fnmatch()` match Cockpit makes. |
+| `tailscale-eval` | Evaluation | The Tailscale node's flags, firewall rules and internal networks, every bad setting rejected by name, and the login script using the auth key only when it has to, run against a fake `tailscale`. |
 | `dns-fallback` | Evaluation | Something always answers DNS on the LAN, even with Technitium off. |
 | `dns-overrides` | Evaluation | Split-horizon DNS: which zone each record lands in. |
 | `wireless-eval` | Evaluation | The UniFi and OpenWISP controllers' wiring. |
@@ -76,6 +77,7 @@ Run every check, including the VM tests, with `nix flake check`. The VM tests bo
 | `router-schema-fresh` | Sandbox | The committed settings schema matches the options (x86_64 only). |
 | `technitium-vm` | VM | Filtering policies, static leases, the query log, the block page and reports. |
 | `guest-access-vm` | VM | LAN to guest works one way only, with and without Suricata, and a remote site reaches the LAN through a WireGuard tunnel. |
+| `tailscale-vm` | VM | The router on a Headscale network: login from the key file, the LAN reachable both ways once approved, the exit node over IPv4 and IPv6, and all of it surviving restarts. |
 | `port-forwards-vm` | VM | IPv4 DNAT, IPv6 pinholes, source restrictions and dynamic DNS on the wire. |
 | `reverse-proxy-vm` | VM | Certificate issuance, HTTPS by name, redirects, hairpin from the LAN and guest, the block page kept out of the hairpin, and reloads. |
 | `suricata-vm` | VM | The IPS inline end to end. |

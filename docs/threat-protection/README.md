@@ -41,6 +41,7 @@ Most rules are written in terms of `$HOME_NET`, the networks you protect, and `$
 - the LAN subnet, for example `192.168.1.0/24`
 - the guest subnet, when the guest network is on
 - each WireGuard interface's address, for example `10.100.0.1/24`, and every peer's allowed IPs
+- while [Tailscale](../wireguard/tailscale.md) is on, the tailnet's ranges, `100.64.0.0/10` and `fd7a:115c:a1e0::/48`, and the routes the router advertises
 
 `$EXTERNAL_NET` is everything not in `$HOME_NET`. Neither is a setting; they follow your network and [WireGuard](../wireguard/README.md) configuration.
 

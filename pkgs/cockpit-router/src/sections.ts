@@ -40,6 +40,7 @@ const SECTIONS: Record<string, Place> = {
   reverseProxy: { label: "Reverse proxy", page: "ingress", tab: "proxy" },
   stateVersion: { label: "State version", page: "system", tab: "settings" },
   suricata: { label: "Threat protection", page: "threat-protection" },
+  tailscale: { label: "Tailscale", page: "network", tab: "tailscale" },
   timeZone: { label: "Time zone", page: "system", tab: "settings" },
   trunkInterfaces: { label: "Trunk interfaces", page: "network", tab: "interfaces" },
   upnp: { label: "UPnP", page: "firewall", tab: "upnp" },

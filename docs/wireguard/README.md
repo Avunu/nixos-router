@@ -51,6 +51,8 @@ So a peer's Allowed IPs hold its own tunnel address as a `/32`, plus every subne
 - **Site-to-site** joins two networks. Each router lists the other site's LAN in its peer's Allowed IPs, and devices at both sites talk to each other directly. [Site-to-site VPN](site-to-site.md) walks through two nixos-routers. [Other WireGuard peers](third-party-peer.md) covers a Linux server, a cloud VM or another vendor's router.
 - **Remote access** connects single devices. Each laptop or phone is a peer with one `/32` address. It reaches your LAN, and optionally the internet, through the router. See [Remote access](remote-access.md).
 
+With many roaming devices, or a router that has no public address, consider [Tailscale or Headscale](tailscale.md) instead. A control server then hands out the keys and addresses, and devices behind NAT find each other. The router can run both.
+
 ## What the router does for each tunnel
 
 - **Opens the listen port** on the WAN, for UDP over IPv4 and IPv6. Nothing else about the tunnel is reachable from the internet. [Ports and services](../reference/ports.md) lists every open port.

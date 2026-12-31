@@ -26,6 +26,28 @@ let
   wgInterfaces = attrValues cfg.wireguard;
   wgIFNames = wgNames;
 
+  # ── Tailscale derived values ────────────────────────────
+  # tsIF / tsPort:
+  #   The interface tailscaled creates and the UDP port it receives on (its
+  #   defaults). Constants, not options: they are not part of the settings
+  #   surface.
+  # tailnetV4 / tailnetV6:
+  #   The ranges every Tailscale and Headscale node address comes from.
+  # tsNets:
+  #   What joins the internal networks while the feature is on: the tailnet
+  #   itself and the subnets the router advertises to it.
+  tsIF = "tailscale0";
+  tsPort = 41641;
+  tailnetV4 = "100.64.0.0/10";
+  tailnetV6 = "fd7a:115c:a1e0::/48";
+  tsNets = optionals cfg.tailscale.enable (
+    [
+      tailnetV4
+      tailnetV6
+    ]
+    ++ cfg.tailscale.advertiseRoutes
+  );
+
   # ── Guest network derived values ────────────────────────
   # Mirror of the LAN derived values, for the isolated guest network.
   brGuest = "br-guest";
@@ -34,12 +56,14 @@ let
   guestCIDR = "${cfg.guest.networkAddress}/${guestPrefix}";
 
   # homeNets:
-  #   Aggregated list of all "internal" subnets (LAN + WireGuard + Guest)
-  #   formatted as a Suricata YAML list for $HOME_NET.
+  #   Aggregated list of all "internal" subnets (LAN + WireGuard + Guest +
+  #   Tailscale) formatted as a Suricata YAML list for $HOME_NET. The usual
+  #   advertised route is the LAN itself, which must not be listed twice.
   lanNets = [ lanCIDR ];
   wgNets = concatMap (wg: [ wg.address ] ++ concatMap (p: p.allowedIPs) wg.peers) wgInterfaces;
   guestNets = optional cfg.guest.enable guestCIDR;
-  allHomeNets = lanNets ++ wgNets ++ guestNets;
+  ownNets = lanNets ++ wgNets ++ guestNets;
+  allHomeNets = ownNets ++ subtractLists ownNets (unique tsNets);
   homeNets = "[${concatStringsSep ", " allHomeNets}]";
 
   # nftSet:
@@ -47,9 +71,9 @@ let
   #   nftables set literal, e.g. { "br-lan", "wg0" }.
   # trustedIFs:
   #   Interfaces allowed full access to the router (LAN bridge + all WireGuard
-  #   tunnels). Used in the nftables input chain.
+  #   tunnels + the Tailscale interface). Used in the nftables input chain.
   nftSet = items: concatStringsSep ", " (map (i: ''"${i}"'') items);
-  trustedIFs = [ brLAN ] ++ wgIFNames;
+  trustedIFs = [ brLAN ] ++ wgIFNames ++ optional cfg.tailscale.enable tsIF;
 
   # Local ports of the reverse proxy (modules/reverse-proxy.nix). WAN and
   # hairpin tcp 80/443 are redirected to them (firewall.nix) because the Block
@@ -251,6 +275,10 @@ in
       wgNames
       wgInterfaces
       wgIFNames
+      tsIF
+      tsPort
+      tailnetV4
+      tailnetV6
       brGuest
       guestGW
       guestPrefix

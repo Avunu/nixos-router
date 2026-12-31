@@ -1,10 +1,10 @@
 # ── Firewall module ───────────────────────────────────────────────────────────
 # The complete nftables ruleset (inet filter + inet nat with DNS hijacking + inet
-# dns_bypass), generated from the topology and the WireGuard / port-forward
-# options, plus optional UPnP-IGD/NAT-PMP via miniupnpd. The ruleset is kept as a
-# single string, loaded atomically; a load replaces only the tables named in
-# `ownedTables`, never other daemons' (netavark's, miniupnpd's). Interface
-# names come from the shared topology (config.router._internal).
+# dns_bypass), generated from the topology and the WireGuard / Tailscale /
+# port-forward options, plus optional UPnP-IGD/NAT-PMP via miniupnpd. The ruleset
+# is kept as a single string, loaded atomically; a load replaces only the tables
+# named in `ownedTables`, never other daemons' (netavark's, miniupnpd's).
+# Interface names come from the shared topology (config.router._internal).
 {
   config,
   lib,
@@ -24,6 +24,9 @@ let
     nftSet
     trustedIFs
     wgNames
+    tsIF
+    tsPort
+    tailnetV6
     ;
 
   # Container bridge for the OpenWISP stack (modules/wireless-openwisp.nix).
@@ -62,6 +65,20 @@ let
     # ${name} → WAN
     iifname "${name}" oifname "${wanIf}" accept
     iifname "${wanIf}" oifname "${name}" ct state { established, related } accept'') wgNames;
+
+  # tsForwardRules:
+  #   The same for the Tailscale interface: LAN ↔ tailnet both ways, and
+  #   tailnet → WAN only while the router is an exit node. tailscaled's own
+  #   rules are off (modules/tailscale.nix), so these are the only ones.
+  tsForwardRules = ''
+    # LAN ↔ ${tsIF} (bidirectional)
+    iifname "${brLAN}" oifname "${tsIF}" accept
+    iifname "${tsIF}" oifname "${brLAN}" accept
+    ${optionalString cfg.tailscale.advertiseExitNode ''
+      # ${tsIF} → WAN (exit node)
+      iifname "${tsIF}" oifname "${wanIf}" accept
+      iifname "${wanIf}" oifname "${tsIF}" ct state { established, related } accept
+    ''}'';
 
   # ── Static port forwards ────────────────────────────────
   # Each entry names a router.hosts device and opens its ports for one or both
@@ -174,6 +191,10 @@ let
         }); its DNAT would capture the tunnel's own traffic";
       }
       {
+        assertion = !(cfg.tailscale.enable && r.f.protocol == "udp" && r.v4 && elem tsPort r.f.ports);
+        message = "${pf} forwards Tailscale's port (UDP ${toString tsPort}); its DNAT would capture the tailnet's own traffic";
+      }
+      {
         assertion = r.h != null;
         message = "${pf} references unknown host '${r.f.host}' — it must name a router.hosts entry";
       }
@@ -206,8 +227,8 @@ let
   #   • from the WAN, when the destination is one of the router's own
   #     addresses (`fib daddr type local`). IPv6 port forwards to a host's own
   #     address on 80/443 are routed, not local, so they keep working.
-  #   • from inside (LAN, WireGuard, guest), when the destination is a router
-  #     address that is NOT on the ingress interface — in practice the WAN
+  #   • from inside (LAN, WireGuard, Tailscale, guest), when the destination is
+  #     a router address that is NOT on the ingress interface — in practice the WAN
   #     address a public name resolves to (hairpin). `fib daddr . iif type`
   #     answers "local" only for the interface's own addresses, so each
   #     client's own gateway address is left alone.
@@ -234,8 +255,9 @@ let
   #   IPv6 :53 drops for the policy-enforced segments (LAN + guest), emitted
   #   into BOTH hooks of the `inet dns_bypass` table — see the comment on that
   #   table for why IPv6 DNS is dropped rather than redirected to the resolver.
-  #   WireGuard is deliberately excluded: peers are roaming admin devices with
-  #   no DHCP reservation to anchor a device-tier policy to in the first place.
+  #   WireGuard and Tailscale are deliberately excluded: their peers are roaming
+  #   admin devices with no DHCP reservation to anchor a device-tier policy to
+  #   in the first place.
   v6DnsSegments = [ brLAN ] ++ optional cfg.guest.enable brGuest;
   v6DnsDropTargets = concatMap (
     br:
@@ -254,21 +276,23 @@ let
   #
   #   1. `inet filter` — Stateful firewall (input + forward chains)
   #      • Input: loopback accepted; conntrack-invalid dropped; trusted
-  #        IFs (LAN+WG) fully open; guest limited to DHCP/DNS plus
+  #        IFs (LAN+WG+Tailscale) fully open; guest limited to DHCP/DNS plus
   #        replies to router-initiated flows; WAN allows established +
-  #        rate-limited ICMP + DHCPv6 replies + WireGuard ports;
+  #        rate-limited ICMP + DHCPv6 replies + WireGuard and Tailscale ports;
   #        everything else dropped.
-  #      • Forward: WG bidirectional; LAN→WAN; WAN→LAN established;
+  #      • Forward: WG bidirectional; Tailscale ↔ LAN, and → WAN as an
+  #        exit node; LAN→WAN; WAN→LAN established;
   #        guest→WAN only, plus LAN→guest one-way (guest is isolated
-  #        from WG entirely and may only answer LAN, never initiate
-  #        to it).
+  #        from WG and Tailscale entirely and may only answer LAN, never
+  #        initiate to it).
   #
   #   2. `inet nat` — NAT and DNS hijacking
   #      • Prerouting: intercepts all IPv4 DNS (port 53) from
   #        LAN/guest and redirects to the local resolver, preventing
   #        clients from bypassing Technitium filtering by hardcoding
   #        external DNS servers; DNATs IPv4 port forwards.
-  #      • Postrouting: masquerades outbound WAN traffic.
+  #      • Postrouting: masquerades outbound WAN traffic (IPv4, and an exit
+  #        node's tailnet IPv6).
   #
   #   3. `inet antispoof` — Source address validation
   #      • Prerouting at mangle+10: drops any packet whose source address
@@ -375,6 +399,7 @@ let
         # does not require it, and a missed reply costs the delegated prefix.
         iifname "${wanIf}" udp sport 547 udp dport 546 accept comment "DHCPv6 client"
         ${wgInputRules}
+        ${optionalString cfg.tailscale.enable ''iifname "${wanIf}" udp dport ${toString tsPort} accept comment "Allow Tailscale"''}
         ${optionalString pcfg.enable ''
           iifname "${wanIf}" tcp dport ${proxyPorts} ct status dnat accept comment "Reverse proxy (redirected 80/443)"
         ''}
@@ -391,6 +416,8 @@ let
         ct state invalid counter drop
 
         ${wgForwardRules}
+
+        ${optionalString cfg.tailscale.enable tsForwardRules}
 
         # LAN → WAN
         iifname "${brLAN}" oifname "${wanIf}" accept
@@ -503,6 +530,11 @@ let
         type nat hook postrouting priority srcnat; policy accept;
         # IPv4 masquerade only — IPv6 uses global PD addresses
         meta nfproto ipv4 oifname "${wanIf}" masquerade
+        ${optionalString (cfg.tailscale.enable && cfg.tailscale.advertiseExitNode) ''
+          # The exception: a tailnet's IPv6 addresses are private, so an exit
+          # node's clients need the router's own to reach the internet.
+          ip6 saddr ${tailnetV6} oifname "${wanIf}" masquerade
+        ''}
       }
     }
 

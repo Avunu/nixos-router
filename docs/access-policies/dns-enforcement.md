@@ -93,7 +93,7 @@ The DoH rules catch clients that already know a resolver's IP address, for examp
 
 ## What the router does not enforce
 
-- **WireGuard clients.** DNS arriving over WireGuard isn't redirected, and the port 853 and IPv6 drops don't apply. A WireGuard peer is filtered only if its configuration names the router as its DNS server. The router treats WireGuard peers as trusted devices. See [WireGuard](../wireguard/README.md).
+- **WireGuard clients.** DNS arriving over WireGuard isn't redirected, and the port 853 and IPv6 drops don't apply. A WireGuard peer is filtered only if its configuration names the router as its DNS server. The router treats WireGuard peers as trusted devices. See [WireGuard](../wireguard/README.md). The same goes for [Tailscale](../wireguard/tailscale.md#dns-and-access-policies) devices.
 - **Clients on a VPN or proxy.** A device with its own VPN sends DNS through the tunnel, out of the router's reach. The `vpn` and `redirector` categories block many VPN and proxy websites, but not a VPN that is already configured.
 - **DoH the list doesn't know.** A resolver that isn't on the list, or that the client reaches by IP address, isn't blocked. Suricata can alert on some of these.
 - **Apps with hard-coded addresses.** An app that connects by IP address never asks DNS.
@@ -110,7 +110,7 @@ These settings are on **DNS → Resolver**. Change them there and choose **Save 
 | Local names for reserved devices | **Publish static hosts** | `dns.registerStaticHosts` | on |
 | Technitium API port | **API port** | `dns.technitium.webPort` | 5380 |
 
-The router forwards queries it can't answer to the upstream servers over DNS-over-HTTPS, queries them concurrently and validates DNSSEC. It answers recursive queries only from the LAN, guest and WireGuard networks, and the firewall drops port 53 from the WAN.
+The router forwards queries it can't answer to the upstream servers over DNS-over-HTTPS, queries them concurrently and validates DNSSEC. It answers recursive queries only from the LAN, guest and WireGuard networks and, while Tailscale is on, the tailnet. The firewall drops port 53 from the WAN.
 
 The resolver always listens on port 53. DHCP can tell clients the router's address but not a port, so there is no setting to move it.
 

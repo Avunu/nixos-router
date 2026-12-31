@@ -25,6 +25,6 @@ New here? [Get started](start/README.md) explains how Cockpit, the settings file
 | [Threat protection](threat-protection/README.md) | Suricata IDS and IPS: turning it on, tuning rules from events, and reading the logs. |
 | [Dynamic DNS](dynamic-dns/README.md) | Cloudflare A and AAAA records for the router and your devices. |
 | [Ingress](ingress/README.md) | Port forwards, the reverse proxy with Let's Encrypt certificates, and Cloudflare Tunnel. |
-| [WireGuard](wireguard/README.md) | Site-to-site VPN between offices, other WireGuard peers, and remote access. |
+| [WireGuard](wireguard/README.md) | Site-to-site VPN between offices, other WireGuard peers, remote access, and Tailscale or Headscale. |
 | [Reference](reference/README.md) | Cloudflare API tokens, and every port and service on the router. |
 | [Develop](develop/README.md) | Working on nixos-router itself: checks, the Cockpit plugin, settings migrations and these docs. |

@@ -7,6 +7,7 @@ code:
   - modules/topology.nix
   - modules/system.nix
   - modules/network.nix
+  - modules/tailscale.nix
   - modules/dns-technitium.nix
   - modules/reporting.nix
   - modules/reverse-proxy.nix
@@ -24,7 +25,7 @@ This page lists every port the router listens on, and the traffic it redirects. 
 
 The firewall decides by the interface a packet arrives on:
 
-- **LAN** (`br-lan`) and **WireGuard** tunnels are trusted. They can reach every port the router listens on.
+- **LAN** (`br-lan`), **WireGuard** tunnels and the **Tailscale** interface (`tailscale0`) are trusted. They can reach every port the router listens on. Where the tables below say WireGuard, the same goes for Tailscale devices.
 - **Guest** (`br-guest`) can reach DHCP and DNS only, plus the block page and the reverse proxy when those are on.
 - **WAN** can reach only what is listed for it below. Everything else from the WAN is dropped.
 
@@ -54,6 +55,7 @@ Technitium, `router-logd`, Avahi and the block page only run while `dns.techniti
 | 80/tcp, 443/tcp to the router's WAN address | Redirected to the reverse proxy | `reverseProxy.enable` | WAN; LAN, WireGuard and guest by hairpin | See [Redirected and blocked traffic](#redirected-and-blocked-traffic). |
 | 10080/tcp, 10443/tcp | Reverse proxy (`router-proxy`), HTTP and HTTPS | `reverseProxy.enable` | LAN and WireGuard directly; WAN and guest only through the redirect | Fixed ports. See [Reverse proxy](../ingress/reverse-proxy.md). |
 | 51820/udp | WireGuard | A tunnel in `wireguard` | WAN, LAN, WireGuard | The default `listenPort`; each tunnel opens its own port on the WAN. An IPv4 UDP port forward can't use a tunnel's port. |
+| 41641/udp | Tailscale | `tailscale.enable` | WAN, LAN, WireGuard | Fixed port, for direct connections from tailnet devices. An IPv4 UDP port forward and a WireGuard tunnel can't use it. See [Tailscale and Headscale](../wireguard/tailscale.md). |
 | 1900/udp, 5351/udp | UPnP IGD (SSDP) and NAT-PMP (miniupnpd) | `upnp.enable` | LAN | miniupnpd listens on `br-lan` only, never the guest network. It also opens an HTTP control port of its own choosing. |
 | 8080/tcp, 8443/tcp, 10001/udp | UniFi Network Application: device inform, web UI, device discovery | `wireless.unifi.enable` | LAN, WireGuard | The controller uses the router's own network stack, so any other port it opens is reachable from the LAN and WireGuard too. Its MongoDB database is on a private container network with no published port. |
 | 8081/tcp, 8444/tcp | OpenWISP dashboard, HTTP and HTTPS | `wireless.openwisp.enable` | LAN | Published on the LAN gateway address only. `wireless.openwisp.httpPort` and `httpsPort` move them. |

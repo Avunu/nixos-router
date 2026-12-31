@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 
 import {
   eui64Suffix,
+  hasHostBits,
   isGlobalIPv6,
   isHostname,
   isPrefix,
@@ -96,6 +97,35 @@ void test("prefix validation accepts both families and nothing malformed", () =>
   assert.ok(isV4Prefix("0.0.0.0/0"), "IPv4 /0 passes net.nix");
   assert.ok(isPrefix("2001:db8:100::/48") && isPrefix("203.0.113.0/24"));
   assert.ok(!isPrefix("not-a-prefix"));
+});
+
+void test("hasHostBits finds addresses that are not network addresses", () => {
+  // Pairs verified against `hasHostBits` in modules/lib/net.nix.
+  for (const network of [
+    "192.168.50.0/24",
+    "10.0.0.0/7",
+    "10.48.4.128/25",
+    "10.48.4.5/32",
+    "fd00:50::/64",
+    "2001:db8:80::/41",
+    "fd00::1/128",
+    "0.0.0.0/0",
+  ]) {
+    assert.ok(!hasHostBits(network), network);
+  }
+  for (const host of [
+    "192.168.50.5/24",
+    "10.0.0.0/5",
+    "11.0.0.0/7",
+    "10.48.4.128/24",
+    "fd00:50::1/64",
+    "2001:db8:80::/40",
+    "10.0.0.0/0",
+  ]) {
+    assert.ok(hasHostBits(host), host);
+  }
+  assert.ok(!hasHostBits("192.168.50.5"), "no length");
+  assert.ok(!hasHostBits("not-a-prefix/24"), "not a prefix");
 });
 
 void test("isHostname is strict LDH with at least two labels", () => {

@@ -8,6 +8,7 @@
 # ║    • Technitium DNS filtering + per-group access policies on :53           ║
 # ║    • Avahi mDNS for hostname resolution (router.local)                     ║
 # ║    • WireGuard VPN tunnels with full LAN ↔ WAN ↔ WG routing                ║
+# ║    • Tailscale / Headscale node: subnet router and optional exit node      ║
 # ║    • Optional Suricata IPS inline via NFQUEUE                              ║
 # ║    • Optional Cockpit web UI for administration                            ║
 # ║    • Disko-based declarative disk partitioning (UEFI or legacy)            ║
@@ -348,6 +349,28 @@
           # at each tunnel's own address.
           #   nix build .#checks.<system>.wireguard-eval
           wireguard-eval = import ./tests/wireguard-eval.nix {
+            pkgs = nixpkgs.legacyPackages.${system};
+            routerModule = self.nixosModules.router;
+            baseSettings = builtins.fromJSON (builtins.readFile ./local/router-settings.json);
+          };
+
+          # Eval-only guard on the Tailscale node: the flags `tailscale up`
+          # gets and the auth key's absence from them, the firewall rules with
+          # and without the exit node (nft --check'd), the login script's
+          # decision when to spend the auth key, and every bad setting
+          # rejected with a message naming it.
+          #   nix build .#checks.<system>.tailscale-eval
+          tailscale-eval = import ./tests/tailscale-eval.nix {
+            pkgs = nixpkgs.legacyPackages.${system};
+            routerModule = self.nixosModules.router;
+            baseSettings = builtins.fromJSON (builtins.readFile ./local/router-settings.json);
+          };
+
+          # NixOS VM test: the router on a real Headscale tailnet — login from
+          # the key file, subnet routes both ways, the exit node, and all of it
+          # surviving a firewall reload and a tailscaled restart.
+          #   nix build .#checks.<system>.tailscale-vm
+          tailscale-vm = import ./tests/tailscale.nix {
             pkgs = nixpkgs.legacyPackages.${system};
             routerModule = self.nixosModules.router;
             baseSettings = builtins.fromJSON (builtins.readFile ./local/router-settings.json);
@@ -740,6 +763,8 @@
       #                              CIDRs, the VLAN/port model) exposed to the
       #                              others via the internal `router._internal`.
       #    • network.nix           — systemd-networkd interfaces/bridges/VLAN/WG.
+      #    • tailscale.nix         — Tailscale / Headscale node (subnet router,
+      #                              exit node) and its login.
       #    • threat-protection.nix — Suricata IPS.
       #    • hosts.nix             — device registry, groups, DHCP reservations.
       #    • access-policies.nix   — named filtering policies + assignments.
@@ -769,6 +794,7 @@
           inputs.disko.nixosModules.disko
           ./modules/topology.nix
           ./modules/network.nix
+          ./modules/tailscale.nix
           ./modules/hosts.nix
           ./modules/threat-protection.nix
           ./modules/access-policies.nix

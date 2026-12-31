@@ -27,7 +27,7 @@ This section explains how the pieces fit together, then walks you through instal
 - **Firewall:** nftables with NAT, and all DNS from the LAN and the guest network forced through the router.
 - **DNS filtering:** Technitium DNS with per-device and per-group filtering policies, a block page and reports.
 - **Ingress:** port forwards over IPv4 and IPv6, a reverse proxy with Let's Encrypt certificates, or a Cloudflare Tunnel.
-- **Remote access:** WireGuard tunnels, and Cloudflare dynamic DNS for the router's changing addresses.
+- **Remote access:** WireGuard tunnels, a Tailscale or Headscale node, and Cloudflare dynamic DNS for the router's changing addresses.
 - **Optional extras:** a Suricata intrusion prevention system (IPS), and a UniFi or OpenWISP controller for your access points.
 
 ## How it works

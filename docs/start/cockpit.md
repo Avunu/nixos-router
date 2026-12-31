@@ -40,10 +40,12 @@ Open Cockpit at `https://<router>:9090` from a computer on the LAN. Any of these
 
 Over WireGuard, the LAN gateway address works too when the client's tunnel sends the LAN subnet to the router, and so does `router.lan` if the client also resolves names through the router. See [WireGuard](../wireguard/README.md) for setting up the tunnel.
 
+Over [Tailscale or Headscale](../wireguard/tailscale.md#open-cockpit-over-the-tailnet), use the LAN gateway address, once the LAN's subnet is approved. The router's tailnet address or name works only after you add it to `router.cockpit.allowedOrigins`.
+
 Sign in with the admin account (`adminUser.name`, `admin` by default) and its password. After a fresh install, that is the initial password from the settings file; change it on Cockpit's **Accounts** page.
 
 - **HTTPS only.** Cockpit uses a self-signed certificate, so your browser warns the first time, unless you give the router a [domain name](#a-trusted-certificate). Plain `http://` requests are redirected to HTTPS, so the password never crosses the network in clear text.
-- **LAN and WireGuard only.** The firewall accepts connections to port 9090 from the LAN bridge and WireGuard tunnels, and drops them from the guest network and the WAN.
+- **LAN, WireGuard and Tailscale only.** The firewall accepts connections to port 9090 from the LAN bridge, WireGuard tunnels and the tailnet, and drops them from the guest network and the WAN.
 - **Known names only.** Cockpit accepts only the LAN gateway address, each WireGuard tunnel's address, `<hostName>.local`, `<hostName>.<lan.domain>` and the router's domain name, not the router's WAN address or any other public name. It compares them with the browser's address as written, ignoring only case, so an IPv6 tunnel address works only if **Address (CIDR)** holds it in the compressed form browsers use: `fd00:100::1/64`, not `fd00:0100:0:0::1/64`. To reach it by another name, for example through a reverse proxy, add that origin to `router.cockpit.allowedOrigins` in the host flake. Each entry is a glob, so escape an IPv6 address's brackets: `"https://\\[2001:db8::1\\]:9090"`.
 - **Slow retries.** Each failed password costs a short delay, so the login can't be guessed at network speed.
 
@@ -78,7 +80,7 @@ The router adds these entries to Cockpit's menu, next to Cockpit's own pages suc
 | **Hosts** | The device registry and device groups. See [Hosts and host groups](../network/hosts.md). |
 | **DNS** | Local DNS overrides, forward zones, and resolver settings. |
 | **Users** | Directory users and groups (LDAP or Active Directory) and the directory connection. |
-| **Network** | Interfaces, WAN, LAN, guest network, WireGuard, dynamic DNS and diagnostics. See [Networks and VLANs](../network/README.md). |
+| **Network** | Interfaces, WAN, LAN, guest network, WireGuard, Tailscale, dynamic DNS and diagnostics. See [Networks and VLANs](../network/README.md). |
 | **Ingress** | Port forwards, the reverse proxy and the Cloudflare Tunnel. See [Ingress](../ingress/README.md). |
 | **Threat Protection** | The Suricata IPS: overview, events, rule policies, statistics and settings. See [Threat protection](../threat-protection/README.md). |
 | **Firewall** | UPnP, and the active nftables rules. |
@@ -145,7 +147,7 @@ The UI finds locked fields by comparing the settings the running system was buil
 
 ## Troubleshooting
 
-- **The login page doesn't load.** Check that you are on the LAN or a WireGuard tunnel, not the guest network, and that you used `https://`.
+- **The login page doesn't load.** Check that you are on the LAN, a WireGuard tunnel or the tailnet, not the guest network, and that you used `https://`.
 - **Cockpit won't sign in or connect under one name but works under another.** The failing name isn't one of the allowed origins, for example the router's public name. Use one of the addresses under [Sign in](#sign-in), or add the name to `router.cockpit.allowedOrigins` in the host flake.
 - **A page says "Administrative access is needed to read and change the router settings."** The session has Limited access, and the page either can't read the settings file or tried to save it. Click **Limited access** in the top bar and enter your password. The page loads the settings again by itself. The UI never saves on top of settings it couldn't read, so nothing was lost.
 - **Save fails with "Configuration does not match the schema".** The line after it names the setting and the problem. Fix that field; if the path points at a value you didn't touch, the file was edited by hand.

@@ -130,6 +130,22 @@ export function isV6Prefix(s: string): boolean {
 
 export const isPrefix = (s: string) => isV4Prefix(s) || isV6Prefix(s);
 
+// Whether a prefix sets bits past its length ("192.168.1.5/24"), as net.nix's
+// hasHostBits: it names a host, not a network. False without a length.
+export function hasHostBits(s: string): boolean {
+  if (!isPrefix(s) || !s.includes("/")) {
+    return false;
+  }
+  const [address = "", len] = s.split("/");
+  const v6 = parseIPv6(address);
+  const width = v6 ? 16 : 8;
+  const groups = v6 ?? address.split(".").map(Number);
+  return groups.some((group, i) => {
+    const hostBits = Math.min(width, Math.max(0, (i + 1) * width - Number(len)));
+    return group % 2 ** hostBits !== 0;
+  });
+}
+
 // ── IPv6 interface identifiers ──────────────────────────────────────────────
 // The eight hextets of an IPv6 literal, or null.
 export function parseIPv6(s: string): number[] | null {

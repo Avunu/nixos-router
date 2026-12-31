@@ -317,15 +317,38 @@ export function useCertStates(certs: string[], active: boolean) {
 // ── API token ───────────────────────────────────────────────────────────────
 // The token itself never enters the settings JSON: the form stores a path,
 // and "Set token" writes the token to that root-owned file (saveSecret).
+//
+// What the field and its form call the secret. A Cloudflare API token unless
+// the caller says otherwise (the Tailscale tab's auth key).
+export interface SecretWording {
+  title: string;
+  secret: string;
+  pathHint: string;
+  open: string;
+  save: string;
+  saved: string; // $0 is the path
+}
+
+const API_TOKEN: SecretWording = {
+  title: _("Set Cloudflare API token"),
+  secret: _("API token"),
+  pathHint: _("Path to a root-owned file on the router — never the token itself."),
+  open: _("Set token…"),
+  save: _("Save token"),
+  saved: _("Token saved to $0."),
+};
+
 export const TokenForm = ({
   path,
   fieldId,
   scopes,
+  wording = API_TOKEN,
   onDone,
 }: {
   path: string;
   fieldId: string;
   scopes: string;
+  wording?: SecretWording;
   onDone: (msg: string) => void;
 }) => {
   const [token, setToken] = useState("");
@@ -337,17 +360,17 @@ export const TokenForm = ({
     saveSecret(path, token)
       .then(() => {
         setToken("");
-        onDone(cockpit.format(_("Token saved to $0."), path));
+        onDone(cockpit.format(wording.saved, path));
       })
       .catch((e: unknown) => setError(errMsg(e)))
       .finally(() => setBusy(false));
   };
   return (
     <Card isCompact>
-      <CardTitle>{_("Set Cloudflare API token")}</CardTitle>
+      <CardTitle>{wording.title}</CardTitle>
       <CardBody>
         <Form isHorizontal onSubmit={(e) => e.preventDefault()}>
-          <FormGroup label={_("API token")} fieldId={fieldId} labelHelp={hint(scopes)}>
+          <FormGroup label={wording.secret} fieldId={fieldId} labelHelp={hint(scopes)}>
             <TextInput
               id={fieldId}
               type="password"
@@ -369,7 +392,7 @@ export const TokenForm = ({
               isDisabled={!token.trim() || busy}
               isLoading={busy}
             >
-              {_("Save token")}
+              {wording.save}
             </Button>
             <Button variant="link" onClick={() => onDone("")}>
               {_("Cancel")}
@@ -391,6 +414,7 @@ export const TokenFileField = ({
   scopes,
   isRequired,
   label = _("Cloudflare API token file"),
+  wording = API_TOKEN,
   helper,
   extra,
 }: {
@@ -401,6 +425,7 @@ export const TokenFileField = ({
   scopes: string;
   isRequired?: boolean;
   label?: string;
+  wording?: SecretWording;
   helper?: ReactNode;
   extra?: ReactNode;
 }) => {
@@ -413,7 +438,7 @@ export const TokenFileField = ({
         label={label}
         fieldId={fieldId}
         isRequired={isRequired}
-        labelHelp={hint(_("Path to a root-owned file on the router — never the token itself."))}
+        labelHelp={hint(wording.pathHint)}
       >
         <Split hasGutter>
           <SplitItem isFilled>
@@ -438,7 +463,7 @@ export const TokenFileField = ({
                 setOpen(true);
               }}
             >
-              {_("Set token…")}
+              {wording.open}
             </Button>
           </SplitItem>
         </Split>
@@ -454,6 +479,7 @@ export const TokenFileField = ({
           path={file || defaultFile}
           fieldId={`${fieldId}Value`}
           scopes={scopes}
+          wording={wording}
           onDone={(m) => {
             setMsg(m);
             setOpen(false);

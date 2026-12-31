@@ -86,6 +86,28 @@ let
   isPrefix = s: isV4Prefix s || isV6Prefix s;
   familyOf = s: if hasInfix ":" s then "ipv6" else "ipv4";
 
+  # hasHostBits:
+  #   Whether a prefix sets bits past its length ("192.168.1.5/24"), which
+  #   names a host rather than a network. False for a bare address and for
+  #   anything isPrefix refuses.
+  hasHostBits =
+    s:
+    let
+      parts = splitString "/" s;
+      length = toInt (elemAt parts 1);
+      v6 = familyOf s == "ipv6";
+      groupBits = if v6 then 16 else 8;
+      groups =
+        if v6 then
+          map fromHexString (splitString ":" (parseV6 s).address)
+        else
+          map toInt (splitString "." (head parts));
+      # How many of group i's low bits lie past the prefix length.
+      hostBits = i: min groupBits (max 0 ((i + 1) * groupBits - length));
+      pow2 = n: foldl' (acc: _: acc * 2) 1 (range 1 n);
+    in
+    isPrefix s && hasInfix "/" s && any (x: x) (imap0 (i: g: mod g (pow2 (hostBits i)) != 0) groups);
+
   # isHostname:
   #   A public DNS name in strict LDH form: at least two labels, each 1-63
   #   characters of letters, digits and inner hyphens, 253 characters at most,
@@ -106,6 +128,7 @@ in
     isV6Prefix
     isPrefix
     familyOf
+    hasHostBits
     isHostname
     ;
 }

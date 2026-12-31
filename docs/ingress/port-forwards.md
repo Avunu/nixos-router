@@ -170,6 +170,7 @@ Cockpit catches most of these before you save. The rebuild enforces all of them.
 | `... needs at least one port, and port 0 cannot be forwarded` (Cockpit: "Enter at least one port (1-65535).") | Enter a port from 1 to 65535. |
 | `... has an invalid source prefix in [ ... ] — use IPv4 or IPv6 addresses or CIDR prefixes` (Cockpit: "Not an IPv4 or IPv6 address or prefix: ...") | Fix the entry, such as `203.0.113.0/24`. |
 | `... forwards a WireGuard listen port (UDP 51820); its DNAT would capture the tunnel's own traffic` | Forward a different port, or make the forward **IPv6 only**. Cockpit doesn't check this one. |
+| `... forwards Tailscale's port (UDP 41641); its DNAT would capture the tailnet's own traffic` | The same, while [Tailscale](../wireguard/tailscale.md) is on. Cockpit doesn't check this one either. |
 | `router.portForwards: more than one unrestricted IPv4 forward claims tcp/443 — only the first DNAT would ever match` (Cockpit: "Another unrestricted IPv4 forward already claims tcp 443.") | Keep one forward per port and protocol, or restrict both with **Sources**. |
 | `router.portForwards: 'NAME' forwards IPv4 tcp 80/443, which the reverse proxy owns — route the host through router.reverseProxy.routes instead, or set the forward's family = "ipv6"` (Cockpit: "tcp 80/443 over IPv4 belong to the reverse proxy — add a Reverse proxy route for the host instead, or forward IPv6 only.") | Publish the app through a [reverse proxy route](reverse-proxy.md), or make the forward **IPv6 only**. |
 

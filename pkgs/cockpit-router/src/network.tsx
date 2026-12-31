@@ -40,6 +40,8 @@ import { useInterfaces, validateNetwork } from "./interfaces";
 import type { Nic, NetView } from "./interfaces";
 import { Diagnostics } from "./diagnostics";
 import { DynamicDnsTab } from "./dynamic-dns";
+import { TailscaleTab, tailscaleSettings } from "./tailscale-tab";
+import { validateTailscale } from "./tailscale";
 
 const _ = cockpit.gettext;
 
@@ -801,7 +803,7 @@ const WireGuardTab = ({ s }: { s: S }) => {
 };
 
 // ── Network page ────────────────────────────────────────────────────────────
-const TABS = ["interfaces", "wan", "lan", "guest", "wireguard", "ddns", "diagnostics"];
+const TABS = ["interfaces", "wan", "lan", "guest", "wireguard", "tailscale", "ddns", "diagnostics"];
 
 export const Network = () => {
   const s = usePageSettings();
@@ -820,7 +822,11 @@ export const Network = () => {
   }
 
   const net = netView(s);
-  const errors = validateNetwork(net);
+  const tailscaleErrors = validateTailscale(
+    tailscaleSettings(s),
+    s.valueOf<Record<string, Tunnel>>("wireguard", {}),
+  );
+  const errors = [...validateNetwork(net), ...tailscaleErrors.map((e) => e.message)];
   // Diagnostics is a read-only monitoring view with no settings, so it doesn't
   // get the Save bar or the network-validation banner.
   const isMonitorTab = tab === "diagnostics";
@@ -837,6 +843,7 @@ export const Network = () => {
             { id: "lan", label: _("LAN") },
             { id: "guest", label: _("Guest") },
             { id: "wireguard", label: _("WireGuard") },
+            { id: "tailscale", label: _("Tailscale") },
             { id: "ddns", label: _("Dynamic DNS") },
             { id: "diagnostics", label: _("Diagnostics") },
           ]}
@@ -872,6 +879,7 @@ export const Network = () => {
       {tab === "lan" && <LanTab s={s} nics={nics} net={net} />}
       {tab === "guest" && <GuestTab s={s} nics={nics} net={net} />}
       {tab === "wireguard" && <WireGuardTab s={s} />}
+      {tab === "tailscale" && <TailscaleTab s={s} errors={tailscaleErrors} />}
       {tab === "ddns" && <DynamicDnsTab s={s} />}
       {tab === "diagnostics" && <Diagnostics />}
     </TabbedPage>

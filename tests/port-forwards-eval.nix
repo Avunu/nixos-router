@@ -181,6 +181,10 @@ let
       address = "10.100.0.1/24";
       privateKeyFile = "/etc/wireguard/wg0.key";
     };
+    router.tailscale = {
+      enable = true;
+      authKeyFile = "/etc/tailscale/authkey";
+    };
     router.portForwards = [
       {
         name = "ghost";
@@ -215,6 +219,13 @@ let
         protocol = "udp";
         family = "ipv4";
         ports = [ 51820 ];
+      }
+      {
+        name = "ts";
+        host = "printer";
+        protocol = "udp";
+        family = "ipv4";
+        ports = [ 41641 ];
       }
       {
         name = "src";
@@ -338,6 +349,7 @@ let
     (rejects "public-hostname-valid" "public hostname 'no_underscores.example.com' is not a valid DNS name")
     (rejects "duplicate-unrestricted-v4-port" "more than one unrestricted IPv4 forward claims tcp/443")
     (rejects "wireguard-port-clash" "forward 'wg' forwards a WireGuard listen port")
+    (rejects "tailscale-port-clash" "forward 'ts' forwards Tailscale's port (UDP 41641)")
     (rejects "invalid-source" "forward 'src' has an invalid source prefix")
     (rejects "ddns-needs-token" "router.ddns: enabled without router.ddns.cloudflare.apiTokenFile")
     (rejects "ddns-name-valid" "router.ddns.names: not a valid DNS name: bad_name.example.com")

@@ -35,7 +35,7 @@ Assignments are the last section of the policy editor on **Access Policies → P
 Notes on each field:
 
 - **Networks:** **LAN** and **Guest** cover the network's subnet. **WireGuard** covers each tunnel's own address range plus every peer's allowed IPs, which includes the remote LAN of a site-to-site peer. While the guest network is off, the **Guest** checkbox is disabled with the tooltip "The guest network is not enabled (Network page)."
-- **Subnets (CIDR):** type a range and add it to the list. The build doesn't check these entries, so enter valid CIDR notation.
+- **Subnets (CIDR):** type a range and add it to the list. Devices of a [Tailscale or Headscale](../wireguard/tailscale.md) network aren't part of **WireGuard**; match them here with `100.64.0.0/10`. The build doesn't check these entries, so enter valid CIDR notation.
 - **Host groups:** a checklist of the groups defined on **Hosts → Groups**. It shows "No groups defined" until you create one.
 - **Directory groups:** type the group name exactly as the directory spells it. The list autocompletes only groups the router has already looked up, so a new group needs the **Use "*name*"** option. A name the last directory sync couldn't resolve shows as an orange chip with the tooltip "The last directory sync could not resolve this group name." Matching is case-insensitive.
 

@@ -157,7 +157,7 @@ in
     # configured as a DHCPv4 client and is the masquerade source
     # for all outbound NAT. It receives the strictest firewall
     # treatment: only established/related traffic, select ICMP
-    # types, and WireGuard UDP ports are allowed inbound.
+    # types, and the WireGuard and Tailscale UDP ports are allowed inbound.
     wan = {
       interface = mkOption {
         type = types.nullOr types.str;

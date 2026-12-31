@@ -317,6 +317,7 @@ let
     "lan"
     "guest"
     "wireguard"
+    "tailscale"
     "dns"
     "hosts"
     "hostGroups"

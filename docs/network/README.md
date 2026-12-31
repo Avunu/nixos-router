@@ -8,6 +8,7 @@ code:
   - modules/topology.nix
   - modules/firewall.nix
   - pkgs/cockpit-router/src/network.tsx
+  - pkgs/cockpit-router/src/tailscale-tab.tsx
   - pkgs/cockpit-router/src/interfaces.ts
 ---
 
@@ -24,6 +25,7 @@ The router has three networks: the **WAN** towards your internet provider, the *
 | **LAN** | **Addressing**, **VLAN** and **DHCP** for the LAN. |
 | **Guest** | **Enable guest network**, then the same sections as the LAN. |
 | **WireGuard** | VPN tunnels. See [WireGuard](../wireguard/README.md). |
+| **Tailscale** | The router's Tailscale or Headscale node and its status. See [Tailscale and Headscale](../wireguard/tailscale.md). |
 | **Dynamic DNS** | Cloudflare records for the router's addresses. See [Dynamic DNS](../dynamic-dns/README.md). |
 | **Diagnostics** | `ping`, `traceroute`, `dig` and `mtr`, run from the router. |
 
@@ -36,7 +38,7 @@ The WAN is always a DHCP client. There is no setting for a static WAN address or
 
 - **IPv4:** the router takes its address and default route from your provider's DHCP server, and masquerades all outbound traffic behind that address. It sends its host name, and ignores the DNS servers and domain the provider offers.
 - **IPv6:** the router accepts router advertisements, runs a DHCPv6 client and asks for a delegated prefix of `/60`. From that prefix it gives one `/64` to the LAN and another to the guest network. IPv6 is routed without NAT.
-- **Inbound:** the firewall admits only replies to outbound connections, rate-limited ping, the required ICMPv6 messages, DHCPv6 replies, WireGuard's ports, and whatever you publish through [Ingress](../ingress/README.md). Everything else from the WAN is dropped.
+- **Inbound:** the firewall admits only replies to outbound connections, rate-limited ping, the required ICMPv6 messages, DHCPv6 replies, WireGuard's ports, Tailscale's port (UDP 41641) while it is on, and whatever you publish through [Ingress](../ingress/README.md). Everything else from the WAN is dropped.
 
 Select the WAN's port on **Network → Interfaces** by setting its **Untagged network** to **WAN**. If your provider hands the internet over as a tagged VLAN, leave the WAN without an untagged port, set its **VLAN id** on the **WAN** tab, and mark the port that carries it as a trunk. The router then runs its DHCP client on a bridge, `br-wan`, fed by the VLAN sub-interface. The WAN's tag is carried on trunk ports only.
 

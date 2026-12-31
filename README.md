@@ -13,6 +13,7 @@ A NixOS module that turns a multi-NIC machine into a small business router, usin
 -   Technitium DNS with per-group filtering policies
 -   Cloudflare dynamic DNS
 -   WireGuard VPN
+-   Tailscale or Headscale node: subnet router and exit node
 -   Suricata IPS, optional
 -   UniFi or OpenWISP wireless controllers, optional
 -   A Cockpit web UI for all of the above

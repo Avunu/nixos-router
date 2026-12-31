@@ -14,6 +14,7 @@ code:
   - pkgs/cockpit-router/src/ingress-runtime.ts
   - pkgs/cockpit-router/src/ingress-widgets.tsx
   - pkgs/cockpit-router/src/network.tsx
+  - pkgs/cockpit-router/src/tailscale-tab.tsx
   - pkgs/cockpit-router/src/router-settings.schema.json
   - tests/settings-loader.nix
 ---
@@ -34,6 +35,7 @@ The file is a single JSON object. Each top-level key is one of the router module
 | `stateVersion`, `diskDevice`, `bootMode` | Install-time values. Don't change them on a running router. | [Install a router](install.md) |
 | `wan`, `lan`, `guest`, `trunkInterfaces` | Networks, interfaces and VLANs. | [Networks and VLANs](../network/README.md) |
 | `wireguard` | WireGuard tunnels, keyed by interface name. | [WireGuard](../wireguard/README.md) |
+| `tailscale` | The router's Tailscale or Headscale node. | [Tailscale and Headscale](../wireguard/tailscale.md) |
 | `hosts`, `hostGroups` | The device registry and device groups. | [Hosts and host groups](../network/hosts.md) |
 | `dns` | Technitium DNS, local overrides and forward zones. | **DNS** page |
 | `accessPolicies`, `directory`, `reporting` | Filtering policies, the directory connection, reports. | [Access policies](../access-policies/README.md) |
@@ -99,10 +101,11 @@ The settings file, like every value that goes into a NixOS build, ends up readab
 | `acme.cloudflare.apiTokenFile` | `/etc/router/secrets/cloudflare-acme.token` | **Set token…** on **Ingress → Reverse proxy** |
 | `cloudflareTunnel.apiTokenFile` | `/etc/router/secrets/cloudflare-tunnel.token` | **Set token…** on **Ingress → Tunnel** |
 | `wireguard.<name>.privateKeyFile` | `/etc/wireguard/<name>.key` | **Generate keypair** on **Network → WireGuard** |
+| `tailscale.authKeyFile` | `/etc/router/secrets/tailscale-auth.key` | **Set auth key…** on **Network → Tailscale** |
 | `reporting.email.apiTokenFile` | `/etc/router/secrets/cloudflare-email.token` | **Set token…** on **Reports → Scheduled reports** |
 | `directory.sssd.bindPasswordFile` | none | You, as root |
 
-**Set token…** opens a form, "Set Cloudflare API token". The token you paste travels to the router over standard input, never on a command line, and is written to the path with mode 0600 in a directory with mode 0700. Only the path is saved in the settings file.
+**Set token…** opens a form, "Set Cloudflare API token"; **Set auth key…** opens the same form for a Tailscale key. What you paste travels to the router over standard input, never on a command line, and is written to the path with mode 0600 in a directory with mode 0700. Only the path is saved in the settings file.
 
 For the files you create yourself, keep the same convention. This is what **Set token…** runs, with the token on standard input:
 
