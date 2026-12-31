@@ -763,6 +763,10 @@ interface ReportFile {
   mtime: number;
 }
 
+// `find -printf` expands these escapes itself. Module scope: React Compiler cannot
+// lower a tagged template whose cooked and raw values differ.
+const FIND_FORMAT = String.raw`%f\t%s\t%T@\n`;
+
 const fmtSize = (n: number): string => {
   if (n >= 1_048_576) {
     return `${(n / 1_048_576).toFixed(1)} MiB`;
@@ -780,10 +784,9 @@ const GeneratedReports = () => {
 
   const load = useCallback(() => {
     void cockpit
-      .spawn(
-        ["find", REPORTS_DIR, "-maxdepth", "1", "-type", "f", "-printf", String.raw`%f\t%s\t%T@\n`],
-        { superuser: "try" },
-      )
+      .spawn(["find", REPORTS_DIR, "-maxdepth", "1", "-type", "f", "-printf", FIND_FORMAT], {
+        superuser: "try",
+      })
       .then((out: string) => {
         const parsed = out
           .split("\n")
