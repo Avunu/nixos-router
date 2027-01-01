@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.33](https://github.com/Avunu/nixos-router/compare/v0.2.32...v0.2.33) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump nixpkgs from `cdaea04` to `08188e7` ([#202](https://github.com/Avunu/nixos-router/issues/202)) ([3e27488](https://github.com/Avunu/nixos-router/commit/3e27488f23db82ddf338b4f74f6c75de532f7b2e))
+* **deps:** bump the cargo group in /pkgs/router-proxy with 2 updates ([#201](https://github.com/Avunu/nixos-router/issues/201)) ([2573a35](https://github.com/Avunu/nixos-router/commit/2573a35720d60771501ae664ca57a91aba8fb865))
+
 ## [0.2.32](https://github.com/Avunu/nixos-router/compare/v0.2.31...v0.2.32) (2026-12-29)
 
 
