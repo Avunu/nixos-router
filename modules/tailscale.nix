@@ -181,13 +181,18 @@ let
           return 1
         fi
 
-        # Marked before `up`, so that a restart in the middle of it counts too.
-        if [ -n "$force" ]; then
+        # The key of an open re-login may be spent, also once the node shows as
+        # logged out.
+        if [ "''${#login[@]}" -gt 0 ]; then
           hash=$(sha256sum <"$key_file")
           if [ "''${mark[0]:-}" = "$identity" ] && [ "''${mark[1]:-}" = "$hash" ]; then
             report "New login on ${loginServer} not confirmed; this auth key is not used again. If this stays, save a new key"
             return 1
           fi
+        fi
+
+        # Marked before `up`, so that a restart in the middle of it counts too.
+        if [ -n "$force" ]; then
           # `up` cannot send the key to a silent tailscaled, so do not mark it.
           if [ -z "$before" ]; then
             report "Not connected: tailscaled does not answer"

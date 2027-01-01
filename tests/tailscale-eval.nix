@@ -424,6 +424,12 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   no_up
   grep -qF "not confirmed" log || fail "$name" "log: $(cat log)"
 
+  # Nor once the node shows as logged out.
+  login slow-reauth-logged-out NeedsLogin "$succeeds"
+  ends 124
+  no_up
+  grep -qF "not confirmed" log || fail "$name" "log: $(cat log)"
+
   # A new node key shows that it did go through.
   echo nodekey:new > "$FAKE/nodekey"
   login slow-reauth-confirmed Running "$succeeds"
