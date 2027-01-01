@@ -39,7 +39,7 @@ const outdir = "dist";
 // time instead (no runtime codegen); src/schema.ts imports it. Regenerated every
 // build, so the validator never drifts from router-settings.schema.json.
 // router-settings.schema.json is GENERATED from the router.* NixOS options by
-// nixos-install-helper (single source — regenerate with:
+// nixos-common (single source — regenerate with:
 //   nix build .#packages.x86_64-linux.settingsSchema-router
 //   && jq -S . result > src/router-settings.schema.json). It is a flat, inlined
 // Draft-07 schema (no $ref/definitions, no $id).

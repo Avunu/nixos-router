@@ -37,9 +37,14 @@
   # and a local build, which is fine. Same key as modules/system.nix; keep
   # them equal.
   nixConfig = {
-    extra-substituters = [ "https://nixos-router.cachix.org" ];
+    extra-substituters = [
+      "https://nixos-router.cachix.org"
+      # Determinate Nix, which cache.nixos.org does not have.
+      "https://install.determinate.systems"
+    ];
     extra-trusted-public-keys = [
       "nixos-router.cachix.org-1:SVg1w5V/8cCwagilNr0r64yhGEjnP/p71J10ULx9v+o="
+      "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
     ];
   };
 
@@ -51,6 +56,8 @@
   # disko:     Declarative disk partitioning — generates partition layouts from
   #            Nix expressions, supporting both UEFI (GPT+ESP) and legacy
   #            (GPT+BIOS boot) modes.
+  # nixos-common: The modules Avunu's machines share (nixosCommon.*), and the
+  #            installer: ISO, questionnaire and network deploy.
   # technitium-dns, technitium-library: Source-only inputs for the Technitium
   #            DNS Server, compiled from source by pkgs/technitium-dns-server
   #            (and, from the same tree, the DNS apps in pkgs/technitium-apps).
@@ -70,8 +77,8 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixos-install-helper = {
-      url = "github:Avunu/nixos-install-helper";
+    nixos-common = {
+      url = "github:Avunu/nixos-common/release";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.disko.follows = "disko";
     };
@@ -106,58 +113,49 @@
         "aarch64-linux"
       ];
 
-      # Installer surface (nixos-install-helper). The router settings round-trip
+      # Installer surface (nixos-common's lib.mkProject). The router settings round-trip
       # through the existing FLAT local/router-settings.json — the same file the
       # Cockpit UI reads/writes — and its derived schema feeds the Cockpit build.
-      ih = inputs.nixos-install-helper.lib.mkProject (
-        {
-          inherit nixpkgs self;
-          system = "x86_64-linux";
-          # Nothing else goes here: the router's /etc/nixos flake imports only
-          # nixosModules.router and the settings file, so a Nix-only setting
-          # added alongside would be lost on the first rebuild. Make it the
-          # module's default instead (as router.cockpit.enable is).
-          installModules = [ self.nixosModules.router ];
-          optionRoots = [ "router" ];
-          flakeStyle = "local";
-          # The release branch (see local/flake.nix). Without the ref this would
-          # follow the default branch, `develop`.
-          upstream = "github:Avunu/nixos-router/main";
-          # No generic guided ISO. The guided image bakes the router modules
-          # evaluated with NO settings, but a router with no settings is not a
-          # router: network.nix asserts that a WAN uplink, a LAN port and at least
-          # one physical interface are assigned, and those are the last things that
-          # can be guessed generically. The guided installer could not fill them in
-          # either — it prompts for `guidedPrompts` paths, which are string-typed
-          # only, and `lan.interfaces` is a list. Every router is delivered per-site
-          # from a settings JSON via the unattended ISO (local/build-iso.sh) or the
-          # network deploy, both of which remain.
-          guided = false;
-          # Per-root FLAT settings for the per-host install systems: the file holds
-          # router.* values at top level and the helper applies it as
-          # `{ router = mkDefault <flat> }` — the same shape as the runtime
-          # /etc/nixos/router-settings.json the Cockpit UI edits.
-          settingsFiles.router = ./local/install-settings.json;
-          hints = {
-            diskDevice = "disk-device";
-            "wan.interface" = "net-iface";
-          };
-        }
+      ih = inputs.nixos-common.lib.mkProject {
+        inherit nixpkgs self;
+        system = "x86_64-linux";
+        # Nothing else goes here: the router's /etc/nixos flake imports only
+        # nixosModules.router and the settings file, so a Nix-only setting
+        # added alongside would be lost on the first rebuild. Make it the
+        # module's default instead (as router.cockpit.enable is).
+        installModules = [ self.nixosModules.router ];
+        optionRoots = [ "router" ];
+        flakeStyle = "local";
+        # The release branch (see local/flake.nix). Without the ref this would
+        # follow the default branch, `develop`.
+        upstream = "github:Avunu/nixos-router/main";
+        # No generic guided ISO. The guided image bakes the router modules
+        # evaluated with NO settings, but a router with no settings is not a
+        # router: network.nix asserts that a WAN uplink, a LAN port and at least
+        # one physical interface are assigned, and those are the last things that
+        # can be guessed generically. The guided installer could not fill them in
+        # either — it prompts for `guidedPrompts` paths, which are string-typed
+        # only, and `lan.interfaces` is a list. Every router is delivered per-site
+        # from a settings JSON via the unattended ISO (local/build-iso.sh) or the
+        # network deploy, both of which remain.
+        guided = false;
+        # Per-root FLAT settings for the per-host install systems: the file holds
+        # router.* values at top level and the helper applies it as
+        # `{ router = mkDefault <flat> }` — the same shape as the runtime
+        # /etc/nixos/router-settings.json the Cockpit UI edits.
+        settingsFiles.router = ./local/install-settings.json;
+        hints = {
+          diskDevice = "disk-device";
+          "wan.interface" = "net-iface";
+        };
         # The installed router's /etc/nixos flake takes nixpkgs from this
         # repository's lock rather than tracking nixos-unstable itself: that is
         # the rev CI builds and pushes to the binary cache.
-        # Passed only when the locked nixos-install-helper knows the argument
-        # (Avunu/nixos-install-helper, `nixpkgsFromUpstream`) — mkProject takes
-        # no `...`, so an unknown one fails evaluation — which lets the lock
-        # bump that brings it in switch it on with no edit here. Once that has
-        # landed, fold it into the attrset above.
-        // lib.optionalAttrs (
-          (lib.functionArgs inputs.nixos-install-helper.lib.mkProject) ? nixpkgsFromUpstream
-        ) { nixpkgsFromUpstream = true; }
-      );
+        nixpkgsFromUpstream = true;
+      };
 
       # The Cockpit UI validates the FLAT router-settings.json, so flatten the
-      # install-helper's per-root schema ({ properties.router = {...} }) down to
+      # installer's per-root schema ({ properties.router = {...} }) down to
       # the router subtree. cockpit.* is Nix-locked (Cockpit-managed) and never
       # part of the JSON/UI surface, so its options are marked visible = false
       # in modules/system.nix and drop out of the derived schema.
@@ -792,6 +790,7 @@
       nixosModules.router = {
         imports = [
           inputs.disko.nixosModules.disko
+          inputs.nixos-common.nixosModules.default
           ./modules/topology.nix
           ./modules/network.nix
           ./modules/tailscale.nix

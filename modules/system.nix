@@ -410,7 +410,7 @@ in
     # all traffic from trusted IFs in the input chain.
     #
     # The default is what keeps it: an installer-image router's
-    # /etc/nixos flake (nixos-install-helper) imports only this module
+    # /etc/nixos flake (nixos-common) imports only this module
     # and the settings file, not the install-time modules, so an
     # `enable = true` set at install time was gone on the first rebuild.
     cockpit = {
@@ -572,34 +572,21 @@ in
     # filesystems.  Stripping these reduces the system closure
     # size and attack surface.
 
-    # Disable filesystems the router never mounts.  Only f2fs
-    # (root), vfat (ESP), and ext4 (legacy /boot) are needed.
-    boot.supportedFilesystems = {
-      btrfs = mkForce false;
-      cifs = mkForce false;
-      ntfs = mkForce false;
-      xfs = mkForce false;
-      zfs = mkForce false;
+    # The common part: documentation, NixOS' default packages (perl, rsync,
+    # strace), mdadm (the router is single-disk by design), and drivers for
+    # filesystems it never mounts. NixOS adds back those it does: f2fs (root),
+    # vfat (ESP) and ext4 (legacy /boot).
+    nixosCommon.slim = {
+      enable = true;
+      # Suricata writes real log files (threat-protection.nix).
+      logrotate = false;
+      # The stock locales, which need no build on the router.
+      locales = false;
+      journalMaxUse = "500M";
     };
-
-    # No software RAID; the router is single-disk by design.
-    boot.swraid.enable = mkForce false;
 
     # No Bluetooth hardware targeted by this module.
     hardware.bluetooth.enable = mkDefault false;
-
-    # Documentation is never read on a headless router and adds
-    # ~200MB to the closure; disable all of it.
-    documentation = {
-      doc.enable = false;
-      info.enable = false;
-      man.enable = false;
-      nixos.enable = false;
-    };
-
-    # NixOS ships a small set of default packages (nano, perl, etc.)
-    # that are unnecessary on a dedicated router appliance.
-    environment.defaultPackages = mkForce [ ];
 
     # Fonts serve no purpose on a headless system.
     fonts.fontconfig.enable = false;
@@ -976,7 +963,7 @@ in
         "d /run/cockpit-router 0755 root root -"
       ]
       # The settings file carries adminUser.initialPassword. Installers
-      # before nixos-install-helper's 0600 fix seeded it 0644, and so did
+      # before the installer's 0600 fix seeded it 0644, and so did
       # Cockpit saves before the plugin set the mode; `z` corrects an existing
       # file on every boot and switch. Only an absolute path is a real file
       # on the router (a test may point it at a relative one).
@@ -1036,13 +1023,9 @@ in
       ++ cfg.extraPackages;
 
     # ── 9. Logging ──────────────────────────────────────
-    # Cap journald storage to 500MB and 30 days to prevent the
-    # system journal from consuming all disk space on routers
-    # with limited storage (common with eMMC/SSD appliances).
-    services.journald.settings.Journal = {
-      SystemMaxUse = "500M";
-      MaxRetentionSec = "30day";
-    };
+    # Keep 30 days of journal, and no more than 500 MB (nixosCommon.slim,
+    # above), so it cannot fill a small eMMC/SSD appliance.
+    services.journald.settings.Journal.MaxRetentionSec = "30day";
 
     # ── 10. Hardening ────────────────────────────────────
     # SSH is the primary remote management interface. Security:
@@ -1082,23 +1065,22 @@ in
 
     # ── 11. Maintenance ──────────────────────────────────
     # Automated housekeeping:
-    #   • Nix GC: weekly cleanup of store paths older than 30 days.
+    #   • Nix GC and deduplication: weekly, keeping generations 30 days.
     #     Keeps disk usage bounded on long-running routers.
     #   • Auto-upgrade: daily at 03:00, rebooting if the kernel moved.
     #   • Binary cache: the project's Cachix cache, below.
     #   • Flakes + nix-command enabled for modern Nix CLI.
+    #
+    # nixosCommon.upgrade is not used: Cockpit's System page follows
+    # nixos-upgrade.service and router-rebuild, and a router may reboot itself.
+    nixosCommon.nix = {
+      enable = true;
+      gc.keepDays = 30;
+      # Only this project's cache, below.
+      caches.nixCommunity = false;
+    };
     nix = {
-      gc = {
-        automatic = true;
-        dates = "weekly";
-        options = "--delete-older-than 30d";
-      };
       settings = {
-        experimental-features = [
-          "nix-command"
-          "flakes"
-        ];
-
         # Only root and admins talk to the Nix daemon. No service account
         # needs it, so a compromised one gets no build or store access.
         allowed-users = [
@@ -1125,6 +1107,12 @@ in
         substituters = [ "https://nixos-router.cachix.org?priority=41" ];
         trusted-public-keys = [
           "nixos-router.cachix.org-1:SVg1w5V/8cCwagilNr0r64yhGEjnP/p71J10ULx9v+o="
+        ];
+        # Determinate Nix is not in cache.nixos.org: without its cache, a machine that moves to it
+        # compiles it. Once there, its daemon adds the cache by itself.
+        extra-substituters = [ "https://install.determinate.systems" ];
+        extra-trusted-public-keys = [
+          "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
         ];
       };
     };

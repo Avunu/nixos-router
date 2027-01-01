@@ -1136,12 +1136,18 @@ in
       # its addresses (LAN ones included) onto the WAN link and the guest
       # network, and answers queries there. The firewall drops 5353/udp outside
       # the trusted interfaces too (modules/firewall.nix).
-      services.avahi = {
+      nixosCommon.mdns = {
         enable = true;
+        publish = true;
+        interfaces = [ brLAN ];
         openFirewall = false; # 5353/udp is admitted by nftables (firewall.nix)
+      };
+      services.avahi = {
+        # The router's own lookups of .local names go through Technitium.
+        nssmdns4 = false;
+        nssmdns6 = false;
         settings = {
           server = {
-            allow-interfaces = [ brLAN ];
             # Upstream's sample avahi-daemon.conf rate-limits responses; the
             # NixOS-generated file does not unless asked.
             ratelimit-interval-usec = 1000000;
@@ -1149,11 +1155,6 @@ in
             # Must stay off: the resolveMdns resolver shares :5353 with
             # avahi-daemon via SO_REUSEPORT, which this would revoke.
             disallow-other-stacks = false;
-          };
-          publish = {
-            disable-publishing = false;
-            publish-addresses = true;
-            publish-workstation = true;
           };
         };
         # DNS-SD records so Bonjour browsers find the admin UI (and SSH)

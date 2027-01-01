@@ -238,7 +238,7 @@ in
 {
   inherit migrateSettings readSettings settingsModule;
 
-  # The nixos-install-helper convention: the flake its ISO seeds into
+  # The nixos-common convention: the flake its ISO seeds into
   # /etc/nixos loads each option root's settings file through
   # `lib.settingsModules.<root>` when the project exports one.
   settingsModules.router = settingsModule;

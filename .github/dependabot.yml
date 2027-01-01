@@ -9,11 +9,11 @@ updates:
   # Nix flake inputs.
   #
   # Deliberately NOT grouped: with no `groups:` Dependabot opens one PR per
-  # outdated input (nixpkgs, git-hooks, disko, nixos-install-helper,
+  # outdated input (nixpkgs, git-hooks, disko, nixos-common,
   # technitium-dns, technitium-library), so each is checked, held or merged on
   # its own. A Technitium bump no longer waits for nixpkgs: the DNS server is
   # compiled from the technitium inputs, not taken from nixpkgs, so the two move
-  # independently. git-hooks, disko and nixos-install-helper follow nixpkgs, so
+  # independently. git-hooks, disko and nixos-common follow nixpkgs, so
   # none of them brings a second nixpkgs into the lock.
   #
   # What does have to agree is the pair of Technitium inputs: `technitium-dns`
