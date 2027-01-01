@@ -457,6 +457,33 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   done
   rm "$STATE_DIRECTORY/pending"
 
+  # A re-login forced on a node that is not running is confirmed too: where the
+  # status shows no node key, the one from the last login is compared.
+  login last-login Running "$succeeds"
+  stale
+  echo nodekey:0000 > "$FAKE/nodekey"
+  login starting-reauth Starting 'echo timeout; exit 1'
+  has_arg --force-reauth
+  echo nodekey:newer > "$FAKE/nodekey"
+  login starting-reauth-confirmed Running "$succeeds"
+  ends 0
+  no_arg --auth-key
+
+  # Waiting for approval with the node key from before says nothing about the
+  # re-login: it is not recorded.
+  stale
+  login approval-reauth NeedsMachineAuth 'echo timeout; exit 1'
+  has_arg --force-reauth
+  login approval-reauth-retry NeedsMachineAuth "$succeeds"
+  ends 124
+  no_up
+
+  # With a new node key it is.
+  echo OTHERKEY > "$key_file"
+  login approval-reauth-new Running \
+    'echo nodekey:approved > "$FAKE/nodekey"; echo NeedsMachineAuth > "$FAKE/state"; echo timeout; exit 1'
+  [ ! -e "$STATE_DIRECTORY/pending" ] || fail "$name" "the new login is not recorded"
+
   # Connected already, with no login on record and no key: the settings are
   # applied to the login there is.
   rm "$STATE_DIRECTORY/identity" "$key_file"

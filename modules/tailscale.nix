@@ -104,6 +104,8 @@ let
       # A re-login not known to have gone through: the identity it was for, the
       # hash of the key it used and the node key from before it.
       pending=$STATE_DIRECTORY/pending
+      # The node key of the last login that went through.
+      recorded_key=$STATE_DIRECTORY/node-key
 
       report() {
         echo "$1"
@@ -131,13 +133,14 @@ let
 
       record() {
         echo "$identity" >"$recorded"
+        node_key >"$recorded_key"
         rm -f "$pending"
       }
 
-      # The node key of the running session, empty when there is none.
+      # The node key in the status, empty when it shows none (or all zeros).
       node_key() {
         tailscale status --json --peers=false 2>/dev/null |
-          jq -r 'if .BackendState == "Running" then .Self.PublicKey // "" else "" end' || true
+          jq -r '.Self.PublicKey // "" | if test("^nodekey:0*$") then "" else . end' || true
       }
 
       # Whether the status shows a re-login in effect. A login draws a new node
@@ -146,12 +149,13 @@ let
         tailscale status --json --peers=false 2>/dev/null |
           jq -e --arg old "$1" --argjson tags ${escapeShellArg (builtins.toJSON tcfg.tags)} '
             (.BackendState == "Running" or .BackendState == "NeedsMachineAuth")
-            and $old != "" and (.Self.PublicKey // "") != "" and .Self.PublicKey != $old
+            and $old != "" and (.Self.PublicKey // "" | test("^(nodekey:0*)?$") | not)
+            and .Self.PublicKey != $old
             and $tags - (.Self.Tags // []) == []' >/dev/null
       }
 
       attempt() {
-        local before after out hash force="" mark=() login=()
+        local before after out hash old="" force="" mark=() login=()
         before=$(settled_state)
         [ ! -e "$pending" ] || mapfile -t mark <"$pending"
         if [ "''${mark[0]:-}" = "$identity" ] && relogged "''${mark[2]:-}"; then
@@ -189,7 +193,16 @@ let
             report "Not connected: tailscaled does not answer"
             return 1
           fi
-          printf '%s\n' "$identity" "$hash" "$(node_key)" >"$pending"
+          # Not every state shows a node key. The mark for this identity, or
+          # else the last login, has it then. The last login's is not used after
+          # an open re-login for another identity, which may have replaced it.
+          old=$(node_key)
+          if [ -z "$old" ] && [ "''${mark[0]:-}" = "$identity" ]; then
+            old=''${mark[2]:-}
+          elif [ -z "$old" ] && [ "''${#mark[@]}" -eq 0 ]; then
+            old=$(cat "$recorded_key" 2>/dev/null)
+          fi
+          printf '%s\n' "$identity" "$hash" "$old" >"$pending"
         fi
 
         if out=$(tailscale up ${escapeShellArgs upFlags} "''${login[@]}" 2>&1); then
@@ -204,7 +217,10 @@ let
         # connection. Record it, or the next attempt would spend the key again.
         after=$(backend_state)
         if [ "$after" = NeedsMachineAuth ]; then
-          record
+          # After a forced re-login this can still be the session from before.
+          if [ -z "$force" ] || relogged "$old"; then
+            record
+          fi
           report "Waiting for this device to be approved on ${loginServer}"
           return 1
         fi
