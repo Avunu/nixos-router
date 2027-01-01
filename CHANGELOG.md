@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.34](https://github.com/Avunu/nixos-router/compare/v0.2.33...v0.2.34) (2027-01-01)
+
+
+### Documentation
+
+* clarify tailscale expired login behavior ([b21774c](https://github.com/Avunu/nixos-router/commit/b21774ca6c4ddc4e63c563a8bc0855eb938aef33))
+
 ## [0.2.33](https://github.com/Avunu/nixos-router/compare/v0.2.32...v0.2.33) (2026-12-31)
 
 
