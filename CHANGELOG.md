@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.35](https://github.com/Avunu/nixos-router/compare/v0.2.34...v0.2.35) (2027-01-01)
+
+
+### Refactoring
+
+* build on nixos-common, installer included ([#209](https://github.com/Avunu/nixos-router/issues/209)) ([6f39d5a](https://github.com/Avunu/nixos-router/commit/6f39d5a888f67f13e432af04782831537d8b911d))
+
 ## [0.2.34](https://github.com/Avunu/nixos-router/compare/v0.2.33...v0.2.34) (2027-01-01)
 
 
