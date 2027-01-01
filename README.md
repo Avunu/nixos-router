@@ -41,7 +41,7 @@ Always load the settings through `nixos-router.lib`. It upgrades settings writte
 ## Install
 
 -   **Network install:** edit `local/flake.nix` and `local/router-settings.json`, then run `local/deploy.sh <fqdn> <ip>`. It installs over SSH with nixos-anywhere, and copies the flake, its lock and the settings file into the router's `/etc/nixos`.
--   **Installer image:** run `nix run` for the installer wizard, or `nix build .#installerIso`. The `configure`, `install` and `deploy` apps are also available individually. These come from [nixos-install-helper](https://github.com/Avunu/nixos-install-helper).
+-   **Installer image:** run `nix run` for the installer wizard, or `nix build .#installerIso`. The `configure`, `install` and `deploy` apps are also available individually. These come from [nixos-common](https://github.com/Avunu/nixos-common).
 
 See [Install a router](https://docs.avunu.net/nixos-router/docs/start/install/) for both paths, including what to change in the example settings first.
 

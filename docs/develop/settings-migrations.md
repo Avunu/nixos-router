@@ -42,7 +42,7 @@ Host flakes load the file with `nixos-router.lib.settingsModule ./router-setting
 
 When `_settingsFile.migrated` is set, `modules/system.nix` adds the `routerSettingsMigrate` activation script. At activation it rewrites the file with the migrated settings, pretty-printed, keeping its owner and mode and saving the old contents as `router-settings.json.pre-migration`. It does this only if the file still has the hash the build read, so an edit made after the build is never overwritten.
 
-The loader also exports `readSettings`, for a flake that needs a value outside a module, and `settingsModules.router`, which is how the host flake that nixos-install-helper generates finds the loader.
+The loader also exports `readSettings`, for a flake that needs a value outside a module, and `settingsModules.router`, which is how the host flake that nixos-common generates finds the loader.
 
 ## Write a migration
 

@@ -103,7 +103,7 @@ When it finishes, the script prints the SSH command for the admin account and th
 
 ## Installer USB stick
 
-The installer comes from [nixos-install-helper](https://github.com/Avunu/nixos-install-helper). Run it from the root of your checkout:
+The installer comes from [nixos-common](https://github.com/Avunu/nixos-common). Run it from the root of your checkout:
 
 ```bash
 nix run
