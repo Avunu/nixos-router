@@ -12,7 +12,9 @@
 # single-use, so it is run here for real against a fake `tailscale`: the key is
 # used when the node is logged out or its login server or tags changed, and
 # never otherwise, not twice for a re-login that may have gone through, and only
-# its path is ever put on a command line.
+# its path is ever put on a command line. The unit's status line, which Cockpit
+# shows as the reason the router is not connected, is checked too: a failed login
+# leaves its reason there, a successful one leaves nothing.
 {
   pkgs,
   routerModule,
@@ -341,13 +343,27 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   mkdir -p "$FAKE" "$STATE_DIRECTORY"
   echo nodekey:old > "$FAKE/nodekey"
 
+  # $FAKE/status is the unit's status line. An exported function, because the
+  # script puts the real systemd-notify first on its PATH.
+  systemd-notify() {
+    local arg
+    for arg in "$@"; do
+      case "$arg" in
+        --status=*) printf '%s' "''${arg#--status=}" > "$FAKE/status" ;;
+      esac
+    done
+  }
+  export -f systemd-notify
+
   # login NAME STATE ON-UP: one run with the daemon in STATE. A run that does
-  # not end in a login retries, so it is cut off after its first attempt.
+  # not end in a login retries, so it is cut off after its first attempt. The
+  # status line starts out with the reason of an earlier attempt.
   login() {
     name=$1
     echo "$2" > "$FAKE/state"
     echo "$3" > "$FAKE/on-up"
     : > "$FAKE/args"
+    printf '%s' "stale reason" > "$FAKE/status"
     rc=0
     timeout 8 ${loginScript} > log 2>&1 || rc=$?
   }
@@ -355,12 +371,18 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   has_arg() { grep -qxF -e "$1" "$FAKE/args" || fail "$name" "no $1 in: $(args)"; }
   no_arg() { ! grep -q -e "$1" "$FAKE/args" || fail "$name" "unwanted $1 in: $(args)"; }
   ends() { [ "$rc" = "$1" ] || fail "$name" "exit $rc, want $1: $(cat log)"; }
+  status_is() {
+    [ "$(cat "$FAKE/status")" = "$1" ] ||
+      fail "$name" "status line '$(cat "$FAKE/status")', want '$1'"
+  }
   succeeds='echo Running > "$FAKE/state"'
 
   echo SECRETKEY > "$key_file"
 
   login first-login NeedsLogin "$succeeds"
   ends 0
+  status_is ""
+  grep -qF "Logged in to https://headscale.example.com" log || fail "$name" "log: $(cat log)"
   has_arg "--auth-key=file:$key_file"
   no_arg --force-reauth
   no_arg SECRETKEY
@@ -375,6 +397,7 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   mv "$key_file" "$key_file.away"
   login settings-only Running "$succeeds"
   ends 0
+  status_is ""
   has_arg --reset
   no_arg --auth-key
 
@@ -383,6 +406,7 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   ends 124
   [ ! -s "$FAKE/args" ] || fail "$name" "ran up without a key: $(args)"
   grep -qF "there is no auth key in $key_file" log || fail "$name" "log: $(cat log)"
+  status_is "Login needed, but there is no auth key in $key_file"
   mv "$key_file.away" "$key_file"
 
   # A changed login server or tag takes a new login.
@@ -399,6 +423,7 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   login refused-key NeedsLogin 'echo "backend error: invalid key"; exit 1'
   ends 124
   grep -qF "Not connected: backend error: invalid key" log || fail "$name" "log: $(cat log)"
+  status_is "Not connected: backend error: invalid key"
   [ ! -e "$STATE_DIRECTORY/identity" ] || fail "$name" "recorded a login that failed"
 
   # Logged in, but `up` gave up waiting for the connection or for an admin's

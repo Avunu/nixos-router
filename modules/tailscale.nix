@@ -87,7 +87,8 @@ let
   #   It retries for as long as it takes instead of failing. A control server
   #   that is down, or a key that has expired, must not fail the rebuild (a
   #   failed unit does); the reason goes to the journal and to the unit's
-  #   status line, which Cockpit shows.
+  #   status line, which Cockpit shows. That line only ever holds the reason a
+  #   login is waiting or failing; a successful login clears it.
   loginScript = pkgs.writeShellApplication {
     name = "router-tailscale-login";
     runtimeInputs = [
@@ -213,7 +214,10 @@ let
         if out=$(tailscale up ${escapeShellArgs upFlags} "''${login[@]}" 2>&1); then
           [ -z "$out" ] || echo "$out"
           record
-          report "Logged in to ${loginServer}"
+          # systemd keeps the status after this script exits, and Cockpit would
+          # show it as the reason once the login expires.
+          echo "Logged in to ${loginServer}"
+          systemd-notify --status="" || true
           return 0
         fi
         [ -z "$out" ] || echo "$out"

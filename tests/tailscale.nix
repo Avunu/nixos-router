@@ -259,6 +259,8 @@ pkgs.testers.runNixOSTest {
         router.wait_until_succeeds(
             "systemctl show -P SubState router-tailscale | grep -qx exited", timeout=120
         )
+        # The reason it waited is gone, and Cockpit has nothing stale to show later.
+        router.succeed('test -z "$(systemctl show -P StatusText router-tailscale)"')
         router.fail(f"journalctl --no-pager | grep -F '{key}'")
 
     client.succeed(
