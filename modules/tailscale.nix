@@ -82,7 +82,9 @@ let
   #
   #   A re-login after such a change can go through although `up` fails, while
   #   the node still looks as it did. Until the status shows the new login, the
-  #   key that was tried is not used a second time.
+  #   key that was tried is not used a second time. Going back to the last
+  #   login's settings meanwhile is a re-login too: tailscaled may already hold
+  #   the newer ones, and `up` then refuses the change back.
   #
   #   It retries for as long as it takes instead of failing. A control server
   #   that is down, or a key that has expired, must not fail the rebuild (a
@@ -165,13 +167,14 @@ let
 
         if [ "$before" = NeedsLogin ]; then
           login=("--auth-key=file:$key_file")
-        elif [ "$(cat "$recorded" 2>/dev/null)" != "$identity" ]; then
+        elif [ "''${#mark[@]}" -gt 0 ] ||
+          [ "$(cat "$recorded" 2>/dev/null)" != "$identity" ]; then
           # A running node with no login on record and no key for a new one gets
           # its settings applied to the login it has. `up` refuses what would
-          # take a new login. Not after a re-login that is still open: tailscaled
-          # then holds the new settings over the old session.
+          # take a new login. Not while a re-login is open, for these settings or
+          # others: tailscaled may then hold its settings over the old session.
           if [ "$before" != Running ] || [ -e "$recorded" ] || [ -s "$key_file" ] ||
-            [ "''${mark[0]:-}" = "$identity" ]; then
+            [ "''${#mark[@]}" -gt 0 ]; then
             login=("--auth-key=file:$key_file" --force-reauth)
             force=1
           fi

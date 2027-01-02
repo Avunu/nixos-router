@@ -118,7 +118,7 @@ Reboots, upgrades and other changes don't need the key while the router stays lo
 
 The login runs in the background as `router-tailscale.service`. If the control server can't be reached or refuses the key, applying still succeeds, and the router tries again at growing intervals, up to every five minutes. After setting a new key, click **Log in again** to try at once.
 
-A new login for a changed login server or tags can time out after the control server has taken the key. When the router can't tell whether it went through, for instance because it still shows the old connection, it does not use that key again, even a reusable one: it waits until it sees the new login or finds a new key in the file. `journalctl -u router-tailscale` then says that the new login is not confirmed.
+A new login for a changed login server or tags can time out after the control server has taken the key. When the router can't tell whether it went through, for instance because it still shows the old connection, it does not use that key again, even a reusable one: it waits until it sees the new login or finds a new key in the file. `journalctl -u router-tailscale` then says that the new login is not confirmed. Changing the login server or the tags back in the meantime takes a new login too, so set a fresh key from that control server first.
 
 ## Use the exit node
 
