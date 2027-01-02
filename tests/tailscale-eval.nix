@@ -12,7 +12,8 @@
 # single-use, so it is run here for real against a fake `tailscale`: the key is
 # used when the node is logged out or its login server or tags changed, and
 # never otherwise, not twice for a re-login that may have gone through, and only
-# its path is ever put on a command line.
+# its path is ever put on a command line. Going back to the old settings while
+# such a re-login is open takes a forced login as well.
 {
   pkgs,
   routerModule,
@@ -488,6 +489,43 @@ pkgs.runCommand "router-tailscale-eval" { } ''
   echo OTHERKEY > "$key_file"
   login approval-reauth-new Running \
     'echo nodekey:approved > "$FAKE/nodekey"; echo NeedsMachineAuth > "$FAKE/state"; echo timeout; exit 1'
+  [ ! -e "$STATE_DIRECTORY/pending" ] || fail "$name" "the new login is not recorded"
+
+  # Back to the login on record while a re-login to another server is open:
+  # tailscaled may hold that server already, and then refuses the change back
+  # unless the login is forced. The open re-login is a real one, with its mark
+  # and the record changed to what they are after the settings went back.
+  stale
+  login open-reauth Running 'echo timeout; exit 1'
+  head -n 1 "$STATE_DIRECTORY/pending" > identity
+  sed -i '1s|.*|https://old.example.com tag:infra|' "$STATE_DIRECTORY/pending"
+  refuses='grep -qxF -e --force-reauth "$FAKE/args" ||
+    { echo "changing --login-server needs --force-reauth"; exit 1; }'
+
+  # With no login on record and no key, no `up` that can only be refused.
+  rm "$STATE_DIRECTORY/identity"
+  mv "$key_file" "$key_file.away"
+  login reverted-no-key Running "$refuses"
+  ends 124
+  no_up
+  grep -qF "there is no auth key in $key_file" log || fail "$name" "log: $(cat log)"
+  mv "$key_file.away" "$key_file"
+  cp identity "$STATE_DIRECTORY/identity"
+
+  login reverted Running "$refuses; echo timeout; exit 1"
+  has_arg "--auth-key=file:$key_file"
+  has_arg --force-reauth
+
+  # That re-login is open in turn, although it is for the login on record.
+  login reverted-retry Running "$refuses"
+  ends 124
+  no_up
+  grep -qF "not confirmed" log || fail "$name" "log: $(cat log)"
+
+  echo REVERTKEY > "$key_file"
+  login reverted-new-key Running "$refuses"
+  ends 0
+  has_arg --force-reauth
   [ ! -e "$STATE_DIRECTORY/pending" ] || fail "$name" "the new login is not recorded"
 
   # Connected already, with no login on record and no key: the settings are
