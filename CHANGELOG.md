@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Avunu/nixos-router/compare/v0.2.35...v0.3.0) (2027-01-02)
+
+
+### Features
+
+* Determinate Nix by default, from nixos-common 2.0.0 ([#216](https://github.com/Avunu/nixos-router/issues/216)) ([ce9221b](https://github.com/Avunu/nixos-router/commit/ce9221be10344975e1b220ba1cb3ac3663a8f77b))
+
 ## [0.2.35](https://github.com/Avunu/nixos-router/compare/v0.2.34...v0.2.35) (2027-01-01)
 
 
