@@ -847,7 +847,9 @@ in
         StartLimitBurst = 5;
       };
       serviceConfig = {
-        ExecStart = "${pkgs.nix}/bin/nix flake update --flake /etc/nixos/";
+        # The Nix router-rebuild runs: Determinate Nix and NixOS' write the same lock differently,
+        # and it rebuilds when the lock differs from the one last applied.
+        ExecStart = "${config.nix.package}/bin/nix flake update --flake /etc/nixos/";
         Restart = "on-failure";
         RestartSec = "30";
         Type = "oneshot"; # Ensure that it finishes before starting nixos-upgrade
@@ -860,7 +862,7 @@ in
       requiredBy = [ "nixos-upgrade.service" ];
       wants = [ "network-online.target" ];
       path = [
-        pkgs.nix
+        config.nix.package
         pkgs.git
         pkgs.host
       ];
