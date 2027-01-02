@@ -158,9 +158,10 @@ Remove every `services.tailscale` setting from the host flake before you turn th
 
 On the router, `sudo tailscale status` and `journalctl -u router-tailscale` show more than the tab does.
 
-- **Not logged in.** The line under the state says why.
+- **Not logged in.** If there is a line under the state, it says why.
   - "Login needed, but there is no auth key in …": click **Set auth key…**, save a key, then click **Log in again**.
   - "Not connected: …" repeats the control server's answer. For a key that is invalid, expired or already used, create a new one and do the same.
+  - No line: the router was logged in, but its login has expired or it was removed from the tailnet. Save a new key if the old one was already used, then click **Log in again**.
 - **The login is refused because of a tag.** The control server's policy has to allow the tag (`tagOwners`). Some Headscale versions refuse tags asked for along with a pre-auth key. In that case leave **Tags** empty and put the tags on the key when you create it.
 - **Waiting for approval on the control server.** Your tailnet requires new devices to be approved. Approve the router there; it connects by itself.
 - **Connected, but the LAN doesn't answer.** Check that the route is approved, that the control server's access rules allow the connection, and on Linux devices that `--accept-routes` is on.
